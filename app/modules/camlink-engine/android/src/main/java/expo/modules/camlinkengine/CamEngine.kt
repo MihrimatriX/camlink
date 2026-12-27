@@ -1321,7 +1321,7 @@ object CamEngine : ConnectChecker {
       w = pct * streamW / (visual * streamH)
     }
     f.setScale(w, h)
-    f.setRotation(rot)
+    f.rotation = rot
     f.setPosition(
       when (pipCorner) {
         "TOP_LEFT" -> TranslateTo.TOP_LEFT
