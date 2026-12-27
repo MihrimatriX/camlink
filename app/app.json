@@ -68,6 +68,7 @@
       ],
       "expo-font",
       "./plugins/withReleaseSigning",
+      "./plugins/withCmakePathLimit",
       "expo-status-bar"
     ]
   }
