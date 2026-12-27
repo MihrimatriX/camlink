@@ -77,7 +77,7 @@ npx expo prebuild -p android
 cd android && ./gradlew assembleRelease
 ```
 
-Tür denetimi: `npm run typecheck`. Testler (`test/`: kontrol protokolü, QR/duyuru ayrıştırma, kalite ve lens seçimi, imza eklentisi): `npm test`.
+Tür denetimi: `npm run typecheck`. Testler (`test/`: kontrol protokolü, QR/duyuru ayrıştırma, kalite ve lens seçimi, imza ve CMake yol eklentileri): `npm test`.
 
 ## Mimari
 

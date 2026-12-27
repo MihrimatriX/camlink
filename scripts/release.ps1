@@ -4,7 +4,7 @@
 #   pwsh scripts/release.ps1 -Version x.y.z -Publish    üretir + GitHub sürümü açar (MihrimatriX/camlink)
 # Çıktılar: dist/CamLink.apk, dist/releases/ (CamLink-win-Setup.exe, *.nupkg, releases.win.json).
 # Önkoşullar: vpk (dotnet tool install -g vpk, csproj'daki Velopack ile aynı sürüm), Visual Studio C++ (vcam),
-# JDK 17 + Android SDK (CMake 3.31.6 dahil), imza için ~/.camlink/signing.properties (app/plugins/withReleaseSigning.js).
+# JDK 17 + Android SDK, imza için ~/.camlink/signing.properties (app/plugins/withReleaseSigning.js).
 # -Publish için ayrıca: gh auth login ve herkese açık, en az bir commit'i olan camlink deposu.
 # Sürüm: app/app.json "version" tek kaynaktır; APK'nın versionName'i bundan, versionCode'u major*10000+minor*100+patch
 # formülüyle (eklenti) türetilir. Yeni sürüm için önce app.json'u değiştirin, sonra bu betiği o sürümle çalıştırın.
@@ -54,22 +54,14 @@ function Get-GradleVersion([string]$androidDir) {
 # .properties değeri için ':' ve '\' kaçışı (mevcut dosyadaki biçim: C\:\\Apps\\...).
 function ConvertTo-PropValue([string]$p) { $p.Replace('\', '\\').Replace(':', '\:') }
 
-# android/local.properties: sdk.dir ve cmake.dir. cmake.dir olmadan ninja "260 karakter" sınırında düşer (kısa yoldaki
-# CMake gerekli); prebuild yeni klasör açarsa dosya da yoktur. Eksik satırlar eklenir, var olanlara dokunulmaz.
-function Set-LocalProperties([string]$androidDir, [string]$sdk, [string]$cmakeVersion = '3.31.6') {
+# android/local.properties: sdk.dir. prebuild yeni klasör açarsa dosya yoktur. Eksikse eklenir, var olan satırlara dokunulmaz.
+function Set-LocalProperties([string]$androidDir, [string]$sdk) {
   $file = Join-Path $androidDir 'local.properties'
   $lines = @(if (Test-Path $file) { Get-Content $file })
   $add = @()
   if (-not ($lines -match '^\s*sdk\.dir\s*=')) {
     if (-not (Test-Path $sdk)) { throw "Android SDK bulunamadı: $sdk (ANDROID_HOME)." }
     $add += 'sdk.dir=' + (ConvertTo-PropValue $sdk)
-  }
-  if (-not ($lines -match '^\s*cmake\.dir\s*=')) {
-    $cmake = Join-Path $sdk "cmake\$cmakeVersion"
-    if (-not (Test-Path $cmake)) {
-      throw "CMake $cmakeVersion kurulu değil: $cmake. Android SDK Manager'dan 'CMake $cmakeVersion' kurun; yoksa APK derlemesi dakikalar sonra 'Filename longer than 260 characters' ile düşer."
-    }
-    $add += 'cmake.dir=' + (ConvertTo-PropValue $cmake)
   }
   if ($add) { Set-Content $file ($lines + $add) -Encoding utf8 }
 }
