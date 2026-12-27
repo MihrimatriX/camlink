@@ -38,8 +38,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" />
-    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+    <PackageReference Include="NAudio" Version="3.4.0" />
     <!-- Sürüm, yayın betiğinin kullandığı vpk aracıyla aynı olmalı (dotnet tool list -g). -->
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>

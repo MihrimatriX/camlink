@@ -119,6 +119,19 @@ public class HostTests
         Assert.False((bool?)j["busy"]);
     }
 
+    [Fact] public async Task Ui_cannot_be_framed_and_only_runs_its_own_scripts()
+    {
+        await using var rig = await Rig.StartAsync();
+        using var h = new HttpClient();
+        using var r = await h.GetAsync(rig.Http("/"));
+        r.EnsureSuccessStatusCode();
+        Assert.Equal("DENY", r.Headers.GetValues("X-Frame-Options").Single());
+        var csp = r.Headers.GetValues("Content-Security-Policy").Single();
+        Assert.Contains("default-src 'self'", csp);
+        Assert.Contains("frame-ancestors 'none'", csp);
+        Assert.DoesNotContain("unsafe", csp);
+    }
+
     [Fact] public async Task Hello_gets_welcome_and_link_connected()
     {
         await using var rig = await Rig.StartAsync();

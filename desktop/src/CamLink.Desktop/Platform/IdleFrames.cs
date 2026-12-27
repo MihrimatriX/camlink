@@ -56,14 +56,14 @@ public sealed class IdleFrames
         var dv = new DrawingVisual();
         using (var dc = dv.RenderOpen())
         {
-            var bg = new LinearGradientBrush(Color.FromRgb(0x13, 0x22, 0x4A), Color.FromRgb(0x08, 0x11, 0x2A), 90);
+            var bg = new LinearGradientBrush(Color.FromRgb(0x19, 0x1B, 0x1F), Color.FromRgb(0x10, 0x11, 0x14), 90);
             dc.DrawRectangle(bg, null, new Rect(0, 0, w, h));
 
             // Ortada kamera simgesi (CamLink simgesiyle aynı çizgi): gövde, mercek, vizör ve kayıt ışığı
             var cx = w / 2.0;
             var cy = h * 0.40;
-            dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0x05, 0x0C, 0x1F)), null, new Rect(cx - 96 * k, cy - 74 * k, 192 * k, 148 * k), 30 * k, 30 * k);
-            dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0x25, 0x63, 0xEB)), null, new Rect(cx - 84 * k, cy - 52 * k, 124 * k, 104 * k), 18 * k, 18 * k);
+            dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0x26, 0x29, 0x2F)), null, new Rect(cx - 96 * k, cy - 74 * k, 192 * k, 148 * k), 30 * k, 30 * k);
+            dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0x2F, 0x6B, 0xFF)), null, new Rect(cx - 84 * k, cy - 52 * k, 124 * k, 104 * k), 18 * k, 18 * k);
             var finder = new StreamGeometry();
             using (var g = finder.Open())
             {
@@ -72,15 +72,15 @@ public sealed class IdleFrames
                 g.LineTo(new Point(cx + 76 * k, cy + 36 * k), true, false);
                 g.LineTo(new Point(cx + 38 * k, cy + 14 * k), true, false);
             }
-            var lightBlue = new SolidColorBrush(Color.FromRgb(0x57, 0xD2, 0xFF));
+            var lightBlue = new SolidColorBrush(Color.FromRgb(0x8A, 0xB6, 0xFF));
             dc.DrawGeometry(lightBlue, null, finder);
-            dc.DrawEllipse(lightBlue, new Pen(new SolidColorBrush(Color.FromRgb(0x0B, 0x15, 0x30)), 9 * k), new Point(cx - 22 * k, cy), 25 * k, 25 * k);
-            dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(0xFF, 0x3B, 0x4E)), null, new Point(cx - 68 * k, cy - 36 * k), 7 * k, 7 * k);
+            dc.DrawEllipse(lightBlue, new Pen(new SolidColorBrush(Color.FromRgb(0x10, 0x11, 0x14)), 9 * k), new Point(cx - 22 * k, cy), 25 * k, 25 * k);
+            dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x5A)), null, new Point(cx - 68 * k, cy - 36 * k), 7 * k, 7 * k);
 
             var tr = CultureInfo.GetCultureInfo("tr-TR");
             var t = new FormattedText(title, tr, FlowDirection.LeftToRight,
                 new Typeface(_display, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), 52 * k,
-                new SolidColorBrush(Color.FromRgb(0xDC, 0xE7, 0xFF)), 1.0)
+                new SolidColorBrush(Color.FromRgb(0xF3, 0xF4, 0xF6)), 1.0)
             {
                 MaxTextWidth = w * 0.9,
                 TextAlignment = TextAlignment.Center,
@@ -88,7 +88,7 @@ public sealed class IdleFrames
             dc.DrawText(t, new Point(cx - w * 0.45, h * 0.60));
             var l = new FormattedText(line, tr, FlowDirection.LeftToRight,
                 new Typeface(_body, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), 26 * k,
-                new SolidColorBrush(Color.FromRgb(0x7F, 0x93, 0xBD)), 1.0)
+                new SolidColorBrush(Color.FromRgb(0xA3, 0xA8, 0xB3)), 1.0)
             {
                 MaxTextWidth = w * 0.8,
                 TextAlignment = TextAlignment.Center,

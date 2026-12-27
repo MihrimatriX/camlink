@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Runtime.InteropServices;
 using CamLink.Desktop.Core;
 using NAudio.CoreAudioApi;
@@ -8,7 +7,7 @@ namespace CamLink.Desktop.Platform;
 
 /// <summary>
 /// Telefon sesini VB-Cable'ın "CABLE Input" çıkışına çalar; Windows'ta "CABLE Output" mikrofonu olarak görünür.
-/// Aygıt yoksa ses okunup atılır (alıcının borusu boşalmalı). En çok 200 ms tamponlanır; taşarsa eski ses atılır.
+/// Aygıt yoksa ses okunup atılır (alıcının borusu boşalmalı). En çok 200 ms tamponlanır; taşarsa yeni gelen ses atılır.
 /// <see cref="Poll"/> arka plan iş parçacığından çağrılır (COM: MTA) ve aygıtı bulur ya da kopunca yeniden açar.
 /// </summary>
 public sealed class AudioOut : IAudioSink, IDisposable
@@ -18,7 +17,7 @@ public sealed class AudioOut : IAudioSink, IDisposable
 
     readonly object _lock = new();
     MMDevice? _device;
-    WasapiOut? _out;
+    WasapiPlayer? _out;
     BufferedWaveProvider? _buffer;
     volatile bool _broken;
     double _sumSquares;
@@ -49,7 +48,7 @@ public sealed class AudioOut : IAudioSink, IDisposable
             Close();
         }
         MMDevice? device = null;
-        WasapiOut? output = null;
+        WasapiPlayer? output = null;
         try
         {
             using var en = new MMDeviceEnumerator();
@@ -61,12 +60,11 @@ public sealed class AudioOut : IAudioSink, IDisposable
                 else d.Dispose();
             }
             if (device == null) return;
-            var buffer = new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(48000, 2))
+            var buffer = new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(48000, 2), TimeSpan.FromMilliseconds(200))
             {
-                BufferDuration = TimeSpan.FromMilliseconds(200),
                 DiscardOnBufferOverflow = true,
             };
-            output = new WasapiOut(device, AudioClientShareMode.Shared, true, 20);
+            output = new WasapiPlayerBuilder().WithDevice(device).WithSharedMode().WithEventSync().WithLatency(20).Build();
             output.PlaybackStopped += (_, e) => { if (e.Exception != null) _broken = true; };
             output.Init(buffer);
             output.Play();
@@ -87,10 +85,7 @@ public sealed class AudioOut : IAudioSink, IDisposable
         lock (_lock)
         {
             if (_buffer == null || _broken) return;
-            var tmp = ArrayPool<byte>.Shared.Rent(f32Stereo48k.Length);
-            f32Stereo48k.CopyTo(tmp);
-            _buffer.AddSamples(tmp, 0, f32Stereo48k.Length);
-            ArrayPool<byte>.Shared.Return(tmp);
+            _buffer.AddSamples(f32Stereo48k);
         }
     }
 

@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  telefon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx expo install --check
+
+  # Yerel Kotlin modülü yalnız gerçek Gradle derlemesinde denenir. APK hata ayıklama anahtarıyla imzalıdır, yayın için değildir.
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew assembleRelease --console=plain
+        working-directory: app/android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: CamLink-test-apk
+          path: app/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 7
+
+  masaustu:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: FFmpeg (uçtan uca testler için; özeti doğrulanır)
+        shell: pwsh
+        run: ./desktop/scripts/ffmpeg-indir.ps1
+      - name: Sanal kamera DLL'i
+        shell: pwsh
+        run: |
+          cmake -S desktop/vcam -B desktop/vcam/build -A x64
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build desktop/vcam/build --config Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./desktop/vcam/build/Release/vcam-scale-test.exe
+      - run: dotnet build desktop/src/CamLink.Desktop -warnaserror
+      - run: dotnet test desktop/tests/CamLink.Desktop.Core.Tests
+
+  obs-eklentisi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -y -q gcc-mingw-w64-x86-64
+      - run: ./obs-plugin/build.sh

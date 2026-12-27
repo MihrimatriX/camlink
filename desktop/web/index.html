@@ -8,43 +8,75 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <main class="stage">
-    <h1 id="headline">Telefonunda CamLink'i aç ve bu kodu okut</h1>
+  <svg width="0" height="0" aria-hidden="true" class="sprite">
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+    <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M15 10.5V6a3 3 0 0 0-5.8-1M9 9v2a3 3 0 0 0 4.6 2.5M5.5 11.5a6.5 6.5 0 0 0 10.6 5M18.4 12.6q.1-.5.1-1.1M12 18v3M4 4l16 16"/></symbol>
+    <symbol id="i-torch" viewBox="0 0 24 24"><path d="M13 3 5.5 13.5H12L11 21l7.5-10.5H12z"/></symbol>
+    <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18M9 7v10H3.5zM15 7v10h5.5z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v2M14 20h2M18 18h2v2"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M11 5l-7 7 7 7M4 12h16"/></symbol>
+  </svg>
 
-    <div class="hero">
-      <div class="monitor" id="monitor" hidden>
+  <header class="bar">
+    <span class="brand">
+      <svg viewBox="0 0 54 36" width="33" height="22" aria-hidden="true">
+        <rect class="b-body" y="1" width="42" height="34" rx="7"/><path class="b-horn" d="M41 12l12-7v26l-12-7z"/>
+        <circle class="b-ring" cx="21" cy="18" r="11"/><circle class="b-horn" cx="21" cy="18" r="6.5"/><circle class="b-rec" cx="6" cy="6.8" r="2.6"/>
+      </svg>
+      CamLink
+    </span>
+    <p class="status"><span class="led warn blink" id="status-led"></span><span id="status-text" aria-live="polite">Telefon bekleniyor…</span></p>
+    <p class="facts" id="facts" hidden></p>
+    <button class="btn" id="pair-btn" hidden><svg class="ic" aria-hidden="true"><use href="#i-qr" id="pair-icon"/></svg><span id="pair-text">Başka telefon eşle</span></button>
+    <button class="btn" id="panel-btn" aria-label="Kamera ayarları" aria-controls="settings" hidden><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>Kamera ayarları</span></button>
+  </header>
+
+  <section class="alerts" id="alerts" role="alert" aria-label="Dikkat" hidden>
+    <ul id="alert-list"></ul>
+  </section>
+
+  <main class="pair" id="pair">
+    <div class="pair-text">
+      <h1>Telefonunu kamera olarak bağla</h1>
+      <ol class="steps">
+        <li>Telefonunda CamLink'i aç.</li>
+        <li><b>Bilgisayara bağlan</b>'a dokun ve bu kodu okut.</li>
+        <li>Zoom, Teams veya OBS'te kamera olarak <b>CamLink Kamera</b>'yı seç.</li>
+      </ol>
+      <p class="help">Telefon ve bilgisayar aynı Wi‑Fi'de olmalı. Yine de bağlanmıyorsa Windows güvenlik duvarı engelliyor olabilir.</p>
+      <button class="btn" id="fw-btn">Güvenlik duvarı izni ver</button>
+    </div>
+    <div class="qr-box">
+      <img class="qr" id="qr" alt="Eşleştirme QR kodu">
+      <p class="qr-error" id="qr-error" hidden>Bilgisayar Wi‑Fi'ye ya da kabloya bağlı değil. Telefonla aynı Wi‑Fi'ye bağlan.</p>
+    </div>
+  </main>
+
+  <main class="studio" id="studio" hidden>
+    <div class="viewer">
+      <div class="monitor" id="monitor">
         <canvas id="preview" aria-label="Telefon kamerasının önizlemesi" hidden></canvas>
-        <div class="monitor-idle" id="monitor-idle">Telefonda yayın başlayınca görüntü burada çıkar</div>
+        <p class="monitor-idle" id="monitor-idle">Telefonda yayın başlayınca görüntü burada çıkar</p>
+        <p class="tally" id="tally" hidden><span class="led live"></span>Bir uygulama kullanıyor</p>
       </div>
-      <div class="qr-bezel" id="qr-box">
-        <img class="qr" id="qr" alt="Eşleştirme QR kodu">
-        <p class="qr-error" id="qr-error" hidden>Bilgisayar Wi‑Fi'ye ya da kabloya bağlı değil. Telefonla aynı Wi‑Fi'ye bağlan.</p>
+      <div class="dock" id="dock" hidden>
+        <div class="dock-ctl" id="dock-ctl"></div>
+        <button class="btn" id="stream-btn">Yayını durdur</button>
       </div>
+      <p class="camline" id="camline">Zoom, Teams veya OBS'te kamera olarak “CamLink Kamera”yı seç</p>
     </div>
 
-    <p class="status"><span class="led warn blink" id="status-led"></span><span id="status-text" aria-live="polite">Telefon bekleniyor…</span></p>
-    <p class="camline" id="camline">Zoom, Teams veya OBS'te kamera olarak “CamLink Kamera”yı seç</p>
-    <p class="links">
-      <button class="link" id="fw-btn">Telefon bağlanamıyor mu? Güvenlik duvarı izni ver</button>
-      <button class="link" id="pair-btn" hidden>Başka telefon eşle</button>
-    </p>
-
-    <section class="alerts" id="alerts" role="alert" aria-labelledby="t-alerts" hidden>
-      <h2 id="t-alerts">Dikkat</h2>
-      <ul id="alert-list"></ul>
-    </section>
-
-    <details class="settings" id="settings" hidden>
-      <summary>Kamera ayarları</summary>
-      <fieldset class="ctl" id="ctl"></fieldset>
-      <p class="note" id="mic-note">
+    <aside class="settings" id="settings" aria-label="Kamera ayarları" hidden>
+      <div id="ctl"></div>
+      <div class="note" id="mic-note">
         <span id="mic-text"></span>
-        <span class="meter" id="mic-meter" hidden><span id="mic-level"></span></span>
         <a id="mic-link" href="https://vb-audio.com/Cable/" target="_blank" rel="noopener" hidden>VB-Cable'ı indir</a>
-      </p>
-      <button class="key key-small" id="stream-btn">Yayını durdur</button>
-    </details>
+        <span class="meter" id="mic-meter" hidden><span id="mic-level"></span></span>
+      </div>
+    </aside>
   </main>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="led"></span><span id="toast-text"></span></div>
   <script src="app.js"></script>
 </body>

@@ -4,9 +4,9 @@
              ShutdownMode="OnExplicitShutdown">
     <!-- Renkler app/src/theme.ts ile aynı -->
     <Application.Resources>
-        <SolidColorBrush x:Key="Navy" Color="#0B1530" />
-        <SolidColorBrush x:Key="Text" Color="#DCE7FF" />
-        <SolidColorBrush x:Key="Muted" Color="#7F93BD" />
+        <SolidColorBrush x:Key="Bg" Color="#101114" />
+        <SolidColorBrush x:Key="Text" Color="#F3F4F6" />
+        <SolidColorBrush x:Key="Muted" Color="#A3A8B3" />
         <FontFamily x:Key="KeyFont">pack://application:,,,/Assets/#Barlow Semi Condensed</FontFamily>
     </Application.Resources>
 </Application>

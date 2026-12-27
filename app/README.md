@@ -77,7 +77,7 @@ npx expo prebuild -p android
 cd android && ./gradlew assembleRelease
 ```
 
-Tür denetimi: `npm run typecheck`.
+Tür denetimi: `npm run typecheck`. Testler (`test/`: kontrol protokolü, QR/duyuru ayrıştırma, kalite ve lens seçimi, imza eklentisi): `npm test`.
 
 ## Mimari
 
@@ -90,7 +90,7 @@ Telefon ◄──WS 4468 /phone (lens, zoom, efekt, start/stop)──► CamLink
 ```
 
 ```text
-App.tsx                         ana ekran ("Sade": durum hapı, lens çipleri, Çevir/Mikrofon/Karart), PairCard
+App.tsx                         ana ekran ("Sade": durum hapı, lens seçimi, Çevir/Mikrofon/Karart), PairCard
 index.ts                        Headless JS görevi (ön plan hizmetiyle zamanlayıcılar sürsün)
 src/engine.ts                   yerel motor ile arayüz arasındaki köprü; başlat/durdur sırası, masaüstü komutları
 src/desktopLink.ts, control.ts  masaüstü kontrol kanalı (hello/caps/state/set) ve saf karar mantığı

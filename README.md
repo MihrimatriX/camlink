@@ -10,6 +10,8 @@ CamLink, Android telefonunu Windows'ta web kamerası yapar. QR kodu bir kez okut
 
 ![CamLink masaüstü: telefonla okutulacak QR](docs/assets/desktop-idle.png)
 
+![CamLink masaüstü: canlı önizleme ve kamera ayarları](docs/assets/desktop-live.png)
+
 ## Nasıl kullanılır
 
 1. Bilgisayara CamLink-win-Setup.exe'yi kur ve aç. Pencerede büyük bir QR kod görünür. CamLink Kamera henüz kurulu değilse pencerede **Kur** düğmesi çıkar (bir kez yönetici izni ister).
@@ -64,7 +66,7 @@ Gerekenler: telefon için Node.js 20+, JDK 17 ve Android SDK; masaüstü için W
 
 ```powershell
 # Telefon (yerel modül içerir, Expo Go'da çalışmaz)
-cd app; npm ci; npm run typecheck
+cd app; npm ci; npm run typecheck; npm test
 npx expo run:android                     # bağlı telefona kurar
 
 # Masaüstü
@@ -82,6 +84,8 @@ pwsh scripts/release.ps1 -Version x.y.z   # önce app/app.json'daki sürümü de
 # OBS eklentisi
 cd obs-plugin && ./build.sh              # → out/camlink/bin/64bit/camlink.dll
 ```
+
+Her push ve PR'da [CI](.github/workflows/ci.yml) telefon testlerini ve APK derlemesini, Windows'ta masaüstü testlerini ve sanal kamera DLL'ini, ayrıca OBS eklentisini derler.
 
 ## Durum
 

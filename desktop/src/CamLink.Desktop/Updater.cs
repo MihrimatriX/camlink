@@ -12,25 +12,30 @@ static class Updater
 {
     const string RepoUrl = "https://github.com/MihrimatriX/camlink";
     static readonly TimeSpan Delay = TimeSpan.FromSeconds(10); // açılış yükünden sonra
+    static readonly TimeSpan Interval = TimeSpan.FromHours(6); // tepside günlerce açık kalan kopya da yeni sürümü görsün
     static volatile UpdateManager? _manager;
 
-    // ponytail: yalnız açılıştan 10 sn sonra bir kez bakar; günlerce açık kalan kopya yeniden başlatılana dek yeni sürümü görmez.
+    /// <summary>Açılıştan 10 sn sonra, ardından 6 saatte bir bakar; bir sürüm indirilince durur (çıkışta uygulanır).</summary>
     public static async Task CheckAsync()
     {
-        try
+        for (var wait = Delay; ; wait = Interval)
         {
-            var manager = new UpdateManager(new GithubSource(RepoUrl, null, false));
-            if (!manager.IsInstalled) return;
-            await Task.Delay(Delay).ConfigureAwait(false);
-            var info = await manager.CheckForUpdatesAsync().ConfigureAwait(false);
-            if (info == null) return;
-            await manager.DownloadUpdatesAsync(info).ConfigureAwait(false);
-            _manager = manager;
-            App.Log($"Güncelleme indirildi: {info.TargetFullRelease.Version}, çıkışta uygulanacak.");
-        }
-        catch (Exception e)
-        {
-            App.Log("Güncelleme denetimi: " + e.Message);
+            await Task.Delay(wait).ConfigureAwait(false); // try dışında: hata olursa da döngü beklemeden dönmez
+            try
+            {
+                var manager = new UpdateManager(new GithubSource(RepoUrl, null, false));
+                if (!manager.IsInstalled) return;
+                var info = await manager.CheckForUpdatesAsync().ConfigureAwait(false);
+                if (info == null) continue;
+                await manager.DownloadUpdatesAsync(info).ConfigureAwait(false);
+                _manager = manager;
+                App.Log($"Güncelleme indirildi: {info.TargetFullRelease.Version}, çıkışta uygulanacak.");
+                return;
+            }
+            catch (Exception e)
+            {
+                App.Log("Güncelleme denetimi: " + e.Message);
+            }
         }
     }
 

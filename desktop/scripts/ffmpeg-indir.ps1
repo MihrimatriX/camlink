@@ -1,14 +1,14 @@
 ﻿# CamLink masaüstü için FFmpeg'i hazırlar (Windows):
-#   FFmpeg'i (gyan.dev 9.0.2 essentials, GPL) indirir, özetini doğrular -> desktop\vendor\ffmpeg\ffmpeg.exe
+#   FFmpeg'i (gyan.dev 9.1 essentials, GPL) indirir, özetini doğrular -> desktop\vendor\ffmpeg\ffmpeg.exe
 # Kaynak: deckpad 48923a0 scripts/hazirla.ps1 (yalnız FFmpeg kısmı).
 # Kullanım: pwsh desktop\scripts\ffmpeg-indir.ps1
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"   # Invoke-WebRequest'in ilerleme çubuğu ~100 MB indirmeyi dakikalarca yavaşlatır
 $Root = Split-Path -Parent $PSScriptRoot   # desktop
 
-$FfVer = "9.0.2"
+$FfVer = "9.1"
 # Özet, zip'in değil, zip'ten çıkan ffmpeg.exe'nindir.
-$FfExeSha256 = "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC"
+$FfExeSha256 = "ED8F66CB877087A96F5BBB40A2944F0E764F2AD8870D5CB647360D912E62BC07"
 $FfUrls = @(
   "https://github.com/GyanD/codexffmpeg/releases/download/$FfVer/ffmpeg-$FfVer-essentials_build.zip",
   "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-$FfVer-essentials_build.zip"
