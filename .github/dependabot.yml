@@ -1,0 +1,37 @@
+version: 2
+updates:
+  # Expo'nun sabitlediği paketler (react, react-native, typescript…) elle, "npx expo install --fix" ile yükseltilir.
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react
+      - dependency-name: react-native
+      - dependency-name: react-native-safe-area-context
+      - dependency-name: "@react-native-async-storage/async-storage"
+      - dependency-name: "@react-native-community/slider"
+    groups:
+      npm:
+        patterns: ["*"]
+
+  # Velopack, yayın makinesindeki vpk aracıyla aynı sürümde kalmalı (CamLink.Desktop.csproj); elle yükseltilir.
+  - package-ecosystem: nuget
+    directory: /desktop
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: Velopack
+    groups:
+      nuget:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

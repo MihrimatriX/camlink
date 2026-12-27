@@ -64,7 +64,7 @@ Gerekenler: telefon için Node.js 20+, JDK 17 ve Android SDK; masaüstü için W
 
 ```powershell
 # Telefon (yerel modül içerir, Expo Go'da çalışmaz)
-cd app; npm ci; npm run typecheck
+cd app; npm ci; npm run typecheck; npm test
 npx expo run:android                     # bağlı telefona kurar
 
 # Masaüstü
@@ -82,6 +82,8 @@ pwsh scripts/release.ps1 -Version x.y.z   # önce app/app.json'daki sürümü de
 # OBS eklentisi
 cd obs-plugin && ./build.sh              # → out/camlink/bin/64bit/camlink.dll
 ```
+
+Her push ve PR'da [CI](.github/workflows/ci.yml) telefon testlerini ve APK derlemesini, Windows'ta masaüstü testlerini ve sanal kamera DLL'ini, ayrıca OBS eklentisini derler.
 
 ## Durum
 

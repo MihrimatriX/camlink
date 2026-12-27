@@ -22,7 +22,7 @@ Bu uygulama, telefondaki CamLink'in görüntüsünü Windows 11'de **CamLink Kam
 Depo kökünden:
 
 ```powershell
-# 1. FFmpeg 9.0.2 (gyan.dev essentials); özeti doğrulanır → desktop\vendor\ffmpeg\ffmpeg.exe (~100 MB indirir)
+# 1. FFmpeg 9.1 (gyan.dev essentials); özeti doğrulanır → desktop\vendor\ffmpeg\ffmpeg.exe (~100 MB indirir)
 pwsh desktop\scripts\ffmpeg-indir.ps1
 
 # 2. adb (USB için; Android SDK'dan kopyalar) → desktop\vendor\adb
@@ -96,7 +96,7 @@ Telefonda **Ayarlar › Geliştirici seçenekleri › USB hata ayıklama**'yı a
 ## Doğrulama ve test
 
 ```powershell
-dotnet test desktop\tests\CamLink.Desktop.Core.Tests          # 145 test: FFmpeg argümanları/alıcı döngüsü, FrameBus seqlock, adb ayrıştırma, PhoneLink/HostServer
+dotnet test desktop\tests\CamLink.Desktop.Core.Tests          # 150 test (Windows): FFmpeg argümanları/alıcı döngüsü, gerçek FFmpeg ile uçtan uca SRT/RTMP (ffmpeg.exe yoksa atlanır), FrameBus seqlock, adb ayrıştırma, PhoneLink/HostServer
 desktop\vcam\build\Release\vcam-probe.exe --write 20          # A: test deseni yazar (kurulu DLL'i kullanır)
 desktop\vcam\build\Release\vcam-probe.exe --read --expect-split   # B (3 sn sonra): kamerayı bulur, kare çeker, Y ve U/V renklerini doğrular; çıkış 0
 ```

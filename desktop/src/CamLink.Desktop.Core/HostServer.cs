@@ -55,6 +55,9 @@ public static class HostServer
             }
             c.Response.Headers["X-Content-Type-Options"] = "nosniff";
             c.Response.Headers["Referrer-Policy"] = "no-referrer";
+            // Başka bir site arayüzü iframe'e gömüp kullanıcıya düğme tıklatamasın (/api kökene bakar, sayfanın kendisi bakmaz).
+            c.Response.Headers.XFrameOptions = "DENY";
+            c.Response.Headers.ContentSecurityPolicy = Csp;
             await next();
         });
 
@@ -194,6 +197,9 @@ public static class HostServer
     /// <summary>QR ve eşleştirme bağlantısı: <c>camlink://pair?host=IP&amp;name=PC&amp;ctl=4468&amp;srt=9100</c>. Ad yüzde-kodlanır.</summary>
     internal static string PairUri(string ip, string name) =>
         $"camlink://pair?host={ip}&name={Uri.EscapeDataString(name)}&ctl={Info.Ctl}&srt={Info.Srt}";
+
+    /// <summary>Arayüzün her şeyi kendi kökeninden gelir (önizleme WebSocket'i dahil); telefondan gelen metin betik çalıştıramasın.</summary>
+    const string Csp = "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
     const string PlainText = "text/plain; charset=utf-8";
 

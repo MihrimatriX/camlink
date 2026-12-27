@@ -7,11 +7,6 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#060D1C",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0A1428"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "dev.camlink.app"
@@ -41,6 +36,14 @@
     "plugins": [
       "expo-secure-store",
       [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#0A1428"
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "CamLink, telefonun kamerasını bilgisayara göndermek ve QR kodu okumak için kamerayı kullanır.",
@@ -64,7 +67,8 @@
         }
       ],
       "expo-font",
-      "./plugins/withReleaseSigning"
+      "./plugins/withReleaseSigning",
+      "expo-status-bar"
     ]
   }
 }

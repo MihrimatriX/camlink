@@ -1,6 +1,6 @@
-FFmpeg 9.0.2 "essentials" Windows derlemesi (www.gyan.dev)
+FFmpeg 9.1 "essentials" Windows derlemesi (www.gyan.dev)
 Lisans: GPL v3 (LICENSE.txt)
-Kaynak kodu: https://github.com/FFmpeg/FFmpeg/commit/946fcce07b
+Kaynak kodu: https://github.com/FFmpeg/FFmpeg/commit/74e4393595
 Derleme ayrıntıları: https://www.gyan.dev/ffmpeg/builds/
 
 CamLink masaüstü bu programı yalnızca ayrı bir süreç olarak çalıştırır (telefondan gelen SRT/RTMP görüntüsünü çözmek için);
