@@ -10,6 +10,8 @@ CamLink, Android telefonunu Windows'ta web kamerası yapar. QR kodu bir kez okut
 
 ![CamLink masaüstü: telefonla okutulacak QR](docs/assets/desktop-idle.png)
 
+![CamLink masaüstü: canlı önizleme ve kamera ayarları](docs/assets/desktop-live.png)
+
 ## Nasıl kullanılır
 
 1. Bilgisayara CamLink-win-Setup.exe'yi kur ve aç. Pencerede büyük bir QR kod görünür. CamLink Kamera henüz kurulu değilse pencerede **Kur** düğmesi çıkar (bir kez yönetici izni ister).

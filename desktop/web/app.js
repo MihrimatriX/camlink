@@ -1,7 +1,8 @@
 'use strict';
 
-// CamLink masaüstü penceresi. Telefon yokken ortada eşleştirme QR'ı, bağlanınca önizleme; altında tek durum satırı.
-// Sorunlar yalnız varken "Dikkat"te, telefon ayarları katlanır "Kamera ayarları"nda (caps'ten üretilir).
+// CamLink masaüstü penceresi. Telefon yokken eşleştirme adımları ve QR, bağlanınca önizleme; durum hep üst çubukta.
+// Sorunlar yalnız varken görünür. Sık kullanılanlar (lens, zoom, mikrofon, fener, ayna) önizlemenin altında, kalanı
+// sağdaki "Kamera ayarları" panelinde; ikisi de telefonun caps'inden üretilir.
 // /api/status saniyede bir yoklanır; yalnız bu bilgisayardan, aynı kökenden açılır.
 // Telefondan gelen her metin (ad, lens/efekt/kalite etiketleri) textContent ile yazılır, asla innerHTML ile değil.
 const $ = (id) => document.getElementById(id);
@@ -39,11 +40,16 @@ const arr = (v) => (Array.isArray(v) ? v : []);
 const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : undefined);
 
 const WB = { auto: 'Otomatik', daylight: 'Gün ışığı', cloudy: 'Bulutlu', incandescent: 'Akkor', fluorescent: 'Floresan' };
-const micNote = $('mic-note'); // kontroller yeniden kurulunca mikrofon anahtarının yanına taşınır
 
 let last = null;
 let receiving = false;
-let showPair = false; // bağlıyken "Başka telefon eşle" küçük QR'ı açar
+let showPair = false; // bağlıyken "Başka telefon eşle" eşleştirme ekranını açar
+let panelOpen = true;
+try {
+  panelOpen = localStorage.getItem('panel') !== '0';
+} catch {
+  // depolama kapalıysa panel açık başlar
+}
 let capsKey = '';
 let alertsKey = '';
 let qrKey = '';
@@ -69,19 +75,18 @@ function render(st) {
   previewConnect();
   if (!live) showPair = false;
 
-  // Ana öğe: telefon yokken büyük QR, varken önizleme. Küçük QR açıkken başlık ne yapılacağını söyler.
-  $('headline').hidden = live && !showPair;
-  $('monitor').hidden = !live;
+  const pairing = !live || showPair;
+  $('pair').hidden = !pairing;
+  $('studio').hidden = pairing;
   $('preview').hidden = !recv;
   $('monitor-idle').hidden = !!recv;
-  $('monitor').classList.toggle('live', !!recv && p.camera.inUse);
-  const qrShown = !live || showPair;
-  $('qr-box').hidden = !qrShown;
-  $('qr-box').classList.toggle('small', live);
-  $('fw-btn').hidden = !qrShown;
+  const onAir = !!recv && p.camera.inUse;
+  $('monitor').classList.toggle('live', onAir);
+  $('tally').hidden = !onAir;
   $('fw-btn').disabled = busy.fw;
   $('pair-btn').hidden = !live;
-  $('pair-btn').textContent = showPair ? 'Eşleştirme kodunu gizle' : 'Başka telefon eşle';
+  $('pair-text').textContent = showPair ? 'Görüntüye dön' : 'Başka telefon eşle';
+  $('pair-icon').setAttribute('href', showPair ? '#i-back' : '#i-qr');
   const qk = `${p.address}|${p.pcName}`;
   if (qk !== qrKey) {
     qrKey = qk;
@@ -98,11 +103,33 @@ function render(st) {
   led($('status-led'), kind, !live);
 
   const cam = p.camera;
-  $('camline').hidden = !cam.running || cam.hung;
-  $('camline').textContent = cam.inUse ? '“CamLink Kamera” şu an bir uygulamada açık' : 'Zoom, Teams veya OBS\'te kamera olarak “CamLink Kamera”yı seç';
+  // Kamera kullanımdayken bunu önizlemedeki işaret söyler; yönerge yalnız henüz seçilmemişken.
+  $('camline').hidden = !cam.running || cam.hung || cam.inUse;
+  renderFacts(ph.connected ? ph.state : null, !!recv);
 
   renderAlerts(p);
   renderSettings(p, ph);
+}
+
+/** Üst çubukta telefonun durumu: kalite, bit hızı, pil; ısınma yalnız sorunken. */
+function renderFacts(s, streaming) {
+  const items = [];
+  if (s) {
+    if (isNum(s.thermal) && s.thermal >= 2) items.push(['Telefon ısınıyor', 'hot']);
+    if (streaming && str(s.quality)) items.push([qualityLabel(s.quality)]);
+    if (streaming && isNum(s.bitrate) && s.bitrate > 0) items.push([fmt(s.bitrate / 1e6, 1) + ' Mb/s']);
+    if (isNum(s.battery) && s.battery >= 0) {
+      const low = s.battery <= 20 && s.charging !== true;
+      items.push([`Pil %${Math.round(s.battery)}${s.charging === true ? ', şarjda' : ''}`, low ? 'hot' : '']);
+    }
+  }
+  $('facts').hidden = items.length === 0;
+  $('facts').replaceChildren(...items.map(([text, cls]) => {
+    const e = document.createElement('span');
+    e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }));
 }
 
 // ---------------- Dikkat: yalnız sorun varken ----------------
@@ -144,7 +171,7 @@ function renderAlerts(p) {
       li.append(span);
       if (action) {
         const b = document.createElement('button');
-        b.className = 'key key-small key-primary';
+        b.className = 'btn btn-primary';
         b.textContent = action;
         b.addEventListener('click', installCamera);
         li.append(b);
@@ -162,12 +189,15 @@ function installCamera() {
   run('cam', () => api('POST', '/camera/install'));
 }
 
-// ---------------- Kamera ayarları (katlanır) ----------------
+// ---------------- Kamera ayarları (dock ve panel) ----------------
 
 function renderSettings(p, ph) {
   const s = (ph.connected && ph.state) || {};
   const caps = ph.connected && ph.caps && typeof ph.caps === 'object' ? ph.caps : null;
-  $('settings').hidden = !caps;
+  $('dock').hidden = !caps;
+  $('settings').hidden = !caps || !panelOpen;
+  $('panel-btn').hidden = !caps || showPair;
+  $('panel-btn').setAttribute('aria-expanded', String(panelOpen));
   const key = caps ? JSON.stringify(caps) : '';
   if (key !== capsKey) {
     capsKey = key;
@@ -188,7 +218,7 @@ function renderSettings(p, ph) {
   const streaming = s.streaming === true;
   const btn = $('stream-btn');
   btn.textContent = streaming ? 'Yayını durdur' : 'Yayını başlat';
-  btn.className = 'key key-small ' + (streaming ? 'key-danger' : 'key-primary');
+  btn.className = 'btn ' + (streaming ? 'btn-danger' : 'btn-primary');
   btn.dataset.streaming = streaming ? '1' : '';
   btn.disabled = busy.stream;
 }
@@ -203,45 +233,48 @@ let controls = []; // her biri (state) => void
 
 function buildControls(caps) {
   const root = $('ctl');
+  const dock = $('dock-ctl');
   root.replaceChildren();
+  dock.replaceChildren();
   controls = [];
   if (!caps) return;
 
   const lenses = arr(caps.lenses).filter((l) => l && typeof l.id === 'string');
-  if (lenses.length) section(root, 'Lens', chipGroup('lens', lenses.map((l) => [l.id, str(l.label) || l.id])));
+  if (lenses.length > 1) dock.append(chipGroup('lens', 'Lens', lenses.map((l) => [l.id, str(l.label) || l.id])));
+  dock.append(slider('zoom', 'Zoom', { step: 0.1, reset: 1, format: (v) => fmt(v, 1) + '×', range: (s) => [s.zoomMin, s.zoomMax] }));
+  const quick = document.createElement('div');
+  quick.className = 'quick';
+  quick.append(iconToggle('mic', 'Mikrofon', 'i-mic', 'i-mic-off'));
+  if (caps.torch === true) quick.append(iconToggle('torch', 'Fener', 'i-torch'));
+  quick.append(iconToggle('mirror', 'Ayna', 'i-mirror'));
+  dock.append(quick);
 
-  section(root, 'Zoom', slider('zoom', { step: 0.1, format: (v) => fmt(v, 1) + '×', range: (s) => [s.zoomMin, s.zoomMax] }));
+  // "Otomatik": Windows uygulamasının istediği kaliteyi masaüstü telefondan kendisi ister. Bir kalite seçmek kipi "sabit" yapar.
+  const q = arr(caps.qualities).filter((x) => typeof x === 'string');
+  if (q.length)
+    section(root, 'Kalite', chipGroup('quality', 'Kalite', [['auto', 'Otomatik'], ...q.map((x) => [x, qualityLabel(x)])], 'grid wide', {
+      onPick: pickQuality,
+      current: (s, p) => (p.settings && p.settings.qualityMode === 'fixed' ? s.quality : 'auto'),
+    }));
+
+  const ex = caps.exposure;
+  if (ex && isNum(ex.min) && isNum(ex.max) && ex.max > ex.min)
+    section(root, 'Pozlama', slider('exposure', 'Pozlama', { min: ex.min, max: ex.max, step: 1, reset: 0, format: (v) => (v > 0 ? '+' : '') + v }));
+
+  const wb = arr(caps.wb).filter((w) => typeof w === 'string');
+  if (wb.length) section(root, 'Beyaz dengesi', chipGroup('wb', 'Beyaz dengesi', wb.map((w) => [w, own(WB, w) || w]), 'grid'));
 
   const filters = arr(caps.filters).filter((f) => f && typeof f.id === 'string');
   if (filters.length) {
     const adjustable = new Set(filters.filter((f) => f.adjustable === true).map((f) => f.id));
     section(root, 'Efekt',
-      chipGroup('filter', filters.map((f) => [f.id, str(f.label) || f.id]), 'effects'),
-      slider('filterValue', { min: 0, max: 1, step: 0.05, format: (v) => '%' + Math.round(v * 100), visible: (s) => adjustable.has(s.filter) }));
+      chipGroup('filter', 'Efekt', filters.map((f) => [f.id, str(f.label) || f.id]), 'grid'),
+      slider('filterValue', 'Efekt şiddeti', { min: 0, max: 1, step: 0.05, format: (v) => '%' + Math.round(v * 100), visible: (s) => adjustable.has(s.filter) }));
   }
 
-  const toggles = document.createElement('div');
-  toggles.className = 'toggles';
-  if (caps.torch === true) toggles.append(toggle('torch', 'Fener'));
-  toggles.append(toggle('af', 'Otomatik odak'));
-  if (caps.stabilization === true) toggles.append(toggle('stabilization', 'Sabitleme'));
-  toggles.append(toggle('mirror', 'Ayna'), toggle('mic', 'Mikrofon'));
-  root.append(toggles, micNote);
-
-  const ex = caps.exposure;
-  if (ex && isNum(ex.min) && isNum(ex.max) && ex.max > ex.min)
-    section(root, 'Pozlama', slider('exposure', { min: ex.min, max: ex.max, step: 1, format: (v) => (v > 0 ? '+' : '') + v }));
-
-  const wb = arr(caps.wb).filter((w) => typeof w === 'string');
-  if (wb.length) section(root, 'Beyaz dengesi', chipGroup('wb', wb.map((w) => [w, own(WB, w) || w])));
-
-  // "Otomatik": Windows uygulamasının istediği kaliteyi masaüstü telefondan kendisi ister. Bir kalite seçmek kipi "sabit" yapar.
-  const q = arr(caps.qualities).filter((x) => typeof x === 'string');
-  if (q.length)
-    section(root, 'Kalite', chipGroup('quality', [['auto', 'Otomatik'], ...q.map((x) => [x, qualityLabel(x)])], 'chips', {
-      onPick: pickQuality,
-      current: (s, p) => (p.settings && p.settings.qualityMode === 'fixed' ? s.quality : 'auto'),
-    }));
+  const toggles = [toggle('af', 'Otomatik odak')];
+  if (caps.stabilization === true) toggles.push(toggle('stabilization', 'Sabitleme'));
+  section(root, 'Odak ve titreme', ...toggles);
 }
 
 const QUALITY_NAME = { 2160: '4K', 1440: '2K' };
@@ -264,18 +297,29 @@ async function pickQuality(value) {
 }
 
 function section(root, title, ...nodes) {
-  const label = document.createElement('span');
-  label.className = 'field-label';
-  label.textContent = title;
-  root.append(label, ...nodes);
+  const box = document.createElement('section');
+  box.className = 'group';
+  const head = document.createElement('div');
+  head.className = 'group-head';
+  const h = document.createElement('h2');
+  h.textContent = title;
+  head.append(h);
+  box.append(head, ...nodes);
+  root.append(box);
 }
 
 // onPick: tıklanınca yapılacak iş (varsayılan: telefona key=değer yolla); current: (durum, durumSayfası) → seçili çip.
-function chipGroup(key, items, cls = 'chips', { onPick = (v) => send(key, v), current = (s) => s[key] } = {}) {
+function chipGroup(key, name, items, cls = 'chips', { onPick = (v) => send(key, v), current = (s) => s[key] } = {}) {
   const box = document.createElement('div');
   box.className = cls;
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', name);
   const select = (value) => {
-    for (const b of box.children) b.classList.toggle('sel', b.dataset.value === String(value));
+    for (const b of box.children) {
+      const on = b.dataset.value === String(value);
+      b.classList.toggle('sel', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
   };
   for (const [value, label] of items) {
     const b = document.createElement('button');
@@ -297,23 +341,39 @@ function chipGroup(key, items, cls = 'chips', { onPick = (v) => send(key, v), cu
   return box;
 }
 
-function slider(key, { min, max, step, format, range, visible }) {
+// reset: çift tıklayınca dönülen değer.
+function slider(key, name, { min, max, step, format, range, visible, reset }) {
   const wrap = document.createElement('div');
   wrap.className = 'slider';
   const input = document.createElement('input');
   input.type = 'range';
   input.step = step;
+  input.setAttribute('aria-label', name);
   if (min !== undefined) {
     input.min = min;
     input.max = max;
   }
   const out = document.createElement('output');
   const push = throttled((v) => send(key, v), 100);
-  input.addEventListener('input', () => {
-    mark(key);
+  const show = () => {
+    const lo = +input.min;
+    const span = +input.max - lo;
+    input.style.setProperty('--p', (span > 0 ? ((+input.value - lo) / span) * 100 : 0) + '%');
     out.textContent = format(+input.value);
+  };
+  const changed = () => {
+    mark(key);
+    show();
     push(+input.value);
-  });
+  };
+  input.addEventListener('input', changed);
+  if (reset !== undefined) {
+    input.title = `${name}: sıfırlamak için çift tıkla`;
+    input.addEventListener('dblclick', () => {
+      input.value = reset;
+      changed();
+    });
+  }
   wrap.append(input, out);
   controls.push((s) => {
     if (visible) wrap.hidden = !visible(s);
@@ -326,7 +386,7 @@ function slider(key, { min, max, step, format, range, visible }) {
     }
     if (!isNum(s[key]) || held(key)) return;
     input.value = s[key];
-    out.textContent = format(s[key]);
+    show();
   });
   return wrap;
 }
@@ -338,7 +398,7 @@ function toggle(key, label) {
   input.type = 'checkbox';
   const sw = document.createElement('span');
   sw.className = 'switch';
-  l.append(input, sw, label);
+  l.append(label, input, sw);
   input.addEventListener('change', () => {
     mark(key);
     send(key, input.checked);
@@ -347,6 +407,38 @@ function toggle(key, label) {
     if (!held(key)) input.checked = s[key] === true;
   });
   return l;
+}
+
+// Dock'taki simge düğmesi. iconOff verilirse (mikrofon) kapalı durum uyarı renginde görünür: ses gitmiyor.
+function iconToggle(key, label, icon, iconOff) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('aria-label', label);
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'ic');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS(NS, 'use');
+  svg.append(use);
+  b.append(svg);
+  let on = false;
+  const show = (v) => {
+    on = v;
+    b.className = 'tog' + (iconOff && !on ? ' muted' : '');
+    b.setAttribute('aria-pressed', String(on));
+    b.title = `${label}: ${on ? 'açık' : 'kapalı'}`;
+    use.setAttribute('href', '#' + (!on && iconOff ? iconOff : icon));
+  };
+  show(false);
+  b.addEventListener('click', () => {
+    mark(key);
+    show(!on);
+    send(key, on);
+  });
+  controls.push((s) => {
+    if (!held(key)) show(s[key] === true);
+  });
+  return b;
 }
 
 // Kaydırıcı sürüklenirken en çok 100 ms'de bir yollar; son değer her zaman gider.
@@ -401,6 +493,15 @@ $('fw-btn').addEventListener('click', () => {
 });
 $('pair-btn').addEventListener('click', () => {
   showPair = !showPair;
+  if (last) render(last);
+});
+$('panel-btn').addEventListener('click', () => {
+  panelOpen = !panelOpen;
+  try {
+    localStorage.setItem('panel', panelOpen ? '1' : '0');
+  } catch {
+    // seçim yalnız bu oturumda geçerli olur
+  }
   if (last) render(last);
 });
 $('stream-btn').addEventListener('click', () => {

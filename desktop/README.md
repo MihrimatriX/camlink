@@ -52,13 +52,13 @@ Notlar:
 desktop\src\CamLink.Desktop\bin\Debug\net10.0-windows\CamLink.Desktop.exe          # --minimized: tepside başlar · --quit: çalışan kopyayı kapatır
 ```
 
-1. Uygulama açılınca pencerede "Telefonunda CamLink'i aç ve bu kodu okut" yazısı ve büyük bir QR kod çıkar.
-2. Telefonda CamLink'i aç (kamera ve mikrofon izni ver). Ana ekrandaki **Bilgisayara bağlan** kartıyla QR kodu okut. Birkaç saniye içinde pencerede önizleme belirir. Durum satırında `Bağlı: <telefon> · USB` ya da `· Wi‑Fi` yazar.
+1. Uygulama açılınca pencerede bağlanma adımları ve büyük bir QR kod çıkar.
+2. Telefonda CamLink'i aç (kamera ve mikrofon izni ver). Ana ekrandaki **Bilgisayara bağlan** kartıyla QR kodu okut. Birkaç saniye içinde pencerede önizleme belirir. Üst çubukta `Bağlı: <telefon> · USB` ya da `· Wi‑Fi` yazar.
 3. Zoom, Teams, OBS (Video Yakalama Aygıtı), Windows Kamera gibi uygulamalarda kamera olarak **CamLink Kamera**'yı seç. Windows adın sonuna "(Windows Virtual Camera)" ekleyebilir.
-4. Telefon bağlıyken telefonun ayarları için pencerede **Kamera ayarları**'nı aç. Yayını buradan durdurup yeniden başlatabilirsin.
-5. Başka bir telefon bağlamak için **Başka telefon eşle**'ye bas. Küçük bir QR kod çıkar.
+4. Telefon bağlıyken lens, zoom, mikrofon, fener, ayna ve **Yayını durdur** önizlemenin altındadır. Kalite, pozlama, beyaz dengesi ve efektler sağdaki **Kamera ayarları** panelindedir; paneli üst çubuktan gizleyebilirsin. Zoom ve pozlama çift tıklayınca sıfırlanır.
+5. Başka bir telefon bağlamak için **Başka telefon eşle**'ye bas. QR kod yeniden çıkar, yayın bu sırada sürer.
 
-Pencerenin altındaki **Dikkat** kutusu yalnız bir sorun varken görünür (kamera kurulu değil, port dolu, USB izni yok gibi). Kutu, çözüm için en fazla bir düğme gösterir.
+Üst çubuğun altındaki sarı uyarı kutusu yalnız bir sorun varken görünür (kamera kurulu değil, port dolu, USB izni yok gibi). Kutu, çözüm için en fazla bir düğme gösterir.
 
 ## Ağ
 

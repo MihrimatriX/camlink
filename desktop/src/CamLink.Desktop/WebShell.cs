@@ -75,7 +75,7 @@ internal static class WebShell
         var hwnd = new WindowInteropHelper(w).Handle;
         var on = 1;
         DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref on, sizeof(int));
-        var color = 0x30 << 16 | 0x15 << 8 | 0x0B; // COLORREF 0x00BBGGRR, #0B1530
+        var color = 0x14 << 16 | 0x11 << 8 | 0x10; // COLORREF 0x00BBGGRR, #101114
         DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, ref color, sizeof(int));
     }
 }

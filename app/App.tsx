@@ -3,9 +3,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Barlow_400Regular } from '@expo-google-fonts/barlow/400Regular';
 import { Barlow_500Medium } from '@expo-google-fonts/barlow/500Medium';
 import { Barlow_600SemiBold } from '@expo-google-fonts/barlow/600SemiBold';
-import { Barlow_700Bold } from '@expo-google-fonts/barlow/700Bold';
-import { BarlowSemiCondensed_600SemiBold } from '@expo-google-fonts/barlow-semi-condensed/600SemiBold';
-import { BarlowSemiCondensed_700Bold } from '@expo-google-fonts/barlow-semi-condensed/700Bold';
 import { useFonts } from 'expo-font';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -32,23 +29,20 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { CamlinkEngine, CamlinkPreview } from './modules/camlink-engine';
 import { movedHost } from './src/beacon';
 import { QrScanner, SettingsSheet, SetupSheet } from './src/components/Sheets';
-import { Btn, IconBtn, Keycap, ToastHost } from './src/components/ui';
+import { Btn, IconBtn, ToastHost } from './src/components/ui';
 import { pairDesktop, setLive, startDesktopLink, stopDesktopLink, useDesktopLink } from './src/desktopLink';
 import { startDiscovery, stopDiscovery, useDiscovery } from './src/discovery';
 import { applyCameraPrefs, control, useEngineBridge } from './src/engine';
 import { lensButtonLabels } from './src/lenses';
 import type { CamlinkPair } from './src/pair';
 import { useApp } from './src/store';
-import { font, navy, withAlpha } from './src/theme';
+import { colors, font, radius, withAlpha } from './src/theme';
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
     Barlow_400Regular,
     Barlow_500Medium,
     Barlow_600SemiBold,
-    Barlow_700Bold,
-    BarlowSemiCondensed_600SemiBold,
-    BarlowSemiCondensed_700Bold,
   });
   return (
     <SafeAreaProvider>
@@ -158,20 +152,20 @@ function Root() {
   if (!loaded || perm === 'checking') {
     return (
       <View style={[styles.root, styles.center]}>
-        <ActivityIndicator color={navy.accent} size="large" />
+        <ActivityIndicator color={colors.accent} size="large" />
       </View>
     );
   }
 
   if (perm === 'denied') {
     return (
-      <LinearGradient colors={[navy.chassisTop, navy.chassisBottom]} style={[styles.root, styles.center, { padding: 32, gap: 16 }]}>
-        <Ionicons name="videocam-off" size={48} color={navy.textMuted} />
+      <View style={[styles.root, styles.center, { padding: 32, gap: 16 }]}>
+        <Ionicons name="videocam-off" size={48} color={colors.textMuted} />
         <Text style={styles.gateTitle}>Kamera izni gerekiyor</Text>
         <Text style={styles.gateText}>CamLink, kamerayı bilgisayara göndermek için bu izne ihtiyaç duyar.</Text>
         <Btn title="Tekrar iste" onPress={() => void requestPermissions().then(setPerm)} />
         <Btn title="Ayarları aç" variant="ghost" onPress={() => void Linking.openSettings()} />
-      </LinearGradient>
+      </View>
     );
   }
 
@@ -207,28 +201,24 @@ function Root() {
 
 /** İlk açılış (ya da "Bağlantıyı kes"ten sonra): tek büyük eylem. */
 function PairCard({ onPress, compact }: { onPress: () => void; compact?: boolean }) {
+  const label = 'Bilgisayara bağlan. Bilgisayardaki CamLink QR kodunu okut';
   if (compact) {
     return (
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Bilgisayara bağlan. Bilgisayardaki CamLink QR kodunu okut">
-        {({ pressed }) => (
-          <Keycap color={navy.primary} pressed={pressed} height={3} radius={14} ring={navy.accent} faceStyle={styles.pairCompactFace}>
-            <Ionicons name="qr-code" size={20} color="#fff" />
-            <Text style={styles.pairCompactText}>Bilgisayara bağlan</Text>
-          </Keycap>
-        )}
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.pairCompact, pressed && styles.pressed]}>
+        <Ionicons name="qr-code" size={18} color="#fff" />
+        <Text style={styles.pairBtnText}>Bilgisayara bağlan</Text>
       </Pressable>
     );
   }
   return (
     <View style={[StyleSheet.absoluteFill, styles.center, { padding: 24 }]} pointerEvents="box-none">
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Bilgisayara bağlan. Bilgisayardaki CamLink QR kodunu okut">
-        {({ pressed }) => (
-          <Keycap color={navy.primary} pressed={pressed} height={5} radius={22} ring={navy.accent} faceStyle={styles.pairFace}>
-            <Ionicons name="qr-code" size={44} color="#fff" />
-            <Text style={styles.pairTitle}>Bilgisayara bağlan</Text>
-            <Text style={styles.pairSub}>Bilgisayardaki CamLink QR kodunu okut</Text>
-          </Keycap>
-        )}
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.pairCard, pressed && styles.pressed]}>
+        <Text style={styles.pairTitle}>Bilgisayara bağlan</Text>
+        <Text style={styles.pairSub}>Bilgisayarında CamLink'i aç, ekrandaki QR kodu okut.</Text>
+        <View style={styles.pairBtn}>
+          <Ionicons name="qr-code" size={20} color="#fff" />
+          <Text style={styles.pairBtnText}>QR kodu okut</Text>
+        </View>
       </Pressable>
     </View>
   );
@@ -294,12 +284,12 @@ function TallyFrame() {
   return (
     <View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { borderWidth: live ? 4 : 2, borderColor: live ? navy.live : withAlpha(navy.warning, 0.8) }]}
+      style={[StyleSheet.absoluteFill, { borderWidth: live ? 3 : 2, borderColor: live ? colors.live : withAlpha(colors.warning, 0.8) }]}
     />
   );
 }
 
-// ---------- Ana ekran (sade): durum hapı, ayar düğmesi, lens çipleri, üç büyük düğme ----------
+// ---------- Ana ekran (sade): durum hapı, ayar düğmesi, lens seçimi, üç büyük düğme ----------
 // Efektler, çift kamera, fener ve ayna Ayarlar'da; yakınlaştırma parmakla (masaüstü de yönetir).
 
 function Overlay({ onSettings, onPair, pairHint }: { onSettings: () => void; onPair: () => void; pairHint: boolean }) {
@@ -312,6 +302,14 @@ function Overlay({ onSettings, onPair, pairHint }: { onSettings: () => void; onP
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      {/* Parlak görüntüde de düğmeler okunsun diye denetimlerin arkası hafifçe kararır. */}
+      <LinearGradient
+        pointerEvents="none"
+        colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.6)']}
+        start={landscape ? { x: 0, y: 0 } : undefined}
+        end={landscape ? { x: 1, y: 0 } : undefined}
+        style={landscape ? styles.shadeRight : styles.shadeBottom}
+      />
       <View
         style={[styles.topBar, { paddingTop: insets.top + 10, paddingLeft: insets.left + 12, paddingRight: insets.right + 12 }]}
         pointerEvents="box-none"
@@ -321,7 +319,7 @@ function Overlay({ onSettings, onPair, pairHint }: { onSettings: () => void; onP
           <LinkBanner />
           {pairHint ? <PairCard compact onPress={onPair} /> : null}
         </View>
-        <IconBtn icon="settings-outline" label="Ayarlar" onPress={onSettings} />
+        <IconBtn icon="settings-outline" label="Ayarlar" overlay onPress={onSettings} />
       </View>
 
       {/* Dikeyde altta bir satır; yatayda sağ kenarda (çentik tarafı dahil güvenli alanın içinde) bir sütun. */}
@@ -348,7 +346,7 @@ function LinkBanner() {
   if (!desktop || (!busy && !notFound)) return null;
   return (
     <View style={styles.banner} pointerEvents="none" accessibilityLiveRegion="polite">
-      <Ionicons name={busy ? 'phone-portrait-outline' : 'desktop-outline'} size={18} color={navy.warning} />
+      <Ionicons name={busy ? 'phone-portrait-outline' : 'desktop-outline'} size={18} color={colors.warning} />
       <Text style={styles.bannerText}>{busy ? 'Bu bilgisayarda başka bir telefon bağlı' : 'Bilgisayarda CamLink açık mı? Aranıyor…'}</Text>
     </View>
   );
@@ -367,24 +365,24 @@ function StatusPill({ onSettings, onPair }: { onSettings: () => void; onPair: ()
   const trying = state === 'connecting' || state === 'retrying';
 
   let text: string;
-  let color: string = navy.warning;
+  let color: string = colors.warning;
   let blink = false;
   let onPress = onSettings;
   if (!host) {
     text = 'Bağlı değil, QR okut';
-    color = navy.textMuted;
+    color = colors.textMuted;
     onPress = onPair;
   } else if (targetKind === 'webcam') {
     if (link.busy) text = 'Başka telefon bağlı';
     else if (link.notFound) text = 'Bilgisayar bulunamadı';
     else if (live) {
       text = `Bilgisayara bağlı · ${link.pcName ?? targetPc}`;
-      color = navy.success;
+      color = colors.success;
     } else if (link.connected && state === 'idle' && !link.wantLive) {
       // Yayın durduruldu (masaüstünden ya da bildirimden): hap yeniden başlatır. Başlatma beklerken (welcome'dan
       // hemen sonra) gösterilmez.
       text = 'Yayın durdu, başlat';
-      color = navy.textMuted;
+      color = colors.textMuted;
       onPress = () => void setLive(true);
     } else {
       text = 'Bağlanıyor…';
@@ -394,16 +392,16 @@ function StatusPill({ onSettings, onPair }: { onSettings: () => void; onPair: ()
     const name = targetKind === 'obs' ? `OBS: ${targetLabel}` : host;
     if (live) {
       text = `Yayında · ${name}`;
-      color = navy.success;
+      color = colors.success;
     } else if (trying) {
       text = 'Bağlanıyor…';
       blink = true;
     } else if (state === 'failed') {
       text = 'Bağlanamadı';
-      color = navy.live;
+      color = colors.live;
     } else {
       text = name;
-      color = navy.textMuted;
+      color = colors.textMuted;
     }
   }
   const hot = !!stats && stats.thermal >= 2;
@@ -415,8 +413,8 @@ function StatusPill({ onSettings, onPair }: { onSettings: () => void; onPair: ()
       <Text style={styles.pillText} numberOfLines={1}>
         {text}
       </Text>
-      {hot ? <Ionicons name="thermometer" size={15} color={stats!.thermal >= 3 ? navy.live : navy.warning} accessibilityLabel="Telefon ısınıyor" /> : null}
-      {lowBattery ? <Ionicons name="battery-dead" size={16} color={navy.warning} accessibilityLabel={`Pil yüzde ${stats!.battery}`} /> : null}
+      {hot ? <Ionicons name="thermometer" size={15} color={stats!.thermal >= 3 ? colors.live : colors.warning} accessibilityLabel="Telefon ısınıyor" /> : null}
+      {lowBattery ? <Ionicons name="battery-dead" size={16} color={colors.warning} accessibilityLabel={`Pil yüzde ${stats!.battery}`} /> : null}
     </Pressable>
   );
 }
@@ -446,7 +444,7 @@ function Led({ color, blink }: { color: string; blink?: boolean }) {
       a.setValue(1);
     };
   }, [blink, a]);
-  return <Animated.View style={[styles.led, { backgroundColor: color, shadowColor: color, opacity: a }]} />;
+  return <Animated.View style={[styles.led, { backgroundColor: color, opacity: a }]} />;
 }
 
 /** Açık kameranın yönündeki lensler (ör. 0,5× 1× 3×); o yönde tek lens varsa hiç görünmez. */
@@ -458,7 +456,7 @@ function LensChips({ vertical }: { vertical: boolean }) {
   const items = lenses.map((l, i) => ({ l, label: labels[i] })).filter((x) => x.l.facing === facing);
   if (items.length < 2) return null;
   return (
-    <View style={[styles.chips, vertical && styles.chipsVertical]}>
+    <View style={[styles.lenses, vertical && styles.lensesVertical]}>
       {items.map(({ l, label }) => {
         const on = l.id === current;
         return (
@@ -471,18 +469,10 @@ function LensChips({ vertical }: { vertical: boolean }) {
             accessibilityRole="button"
             accessibilityLabel={`Lens ${label}`}
             accessibilityState={{ selected: on }}
+            hitSlop={{ top: 4, bottom: 4 }}
+            style={({ pressed }) => [styles.lens, on && styles.lensOn, pressed && styles.pressed]}
           >
-            {({ pressed }) =>
-              on ? (
-                <Keycap color={navy.primary} pressed={pressed} height={3} radius={14} ring={navy.accent} style={styles.chip} faceStyle={styles.centerFace}>
-                  <Text style={[styles.chipText, { color: '#fff' }]}>{label}</Text>
-                </Keycap>
-              ) : (
-                <View style={[styles.chip, styles.chipOff, styles.centerFace, pressed && { opacity: 0.6 }]}>
-                  <Text style={styles.chipText}>{label}</Text>
-                </View>
-              )
-            }
+            <Text style={[styles.lensText, on && { color: colors.background }]}>{label}</Text>
           </Pressable>
         );
       })}
@@ -538,8 +528,8 @@ function MainButtons({ vertical, onDim, onPair }: { vertical: boolean; onDim: ()
       <RoundKey
         size={size}
         icon={micOn ? 'mic' : 'mic-off'}
-        label="Mikrofon"
-        active={micOn}
+        label={micOn ? 'Mikrofon' : 'Ses kapalı'}
+        off={!micOn}
         a11y={!micOk ? 'Mikrofon izni yok' : micOn ? 'Mikrofon açık, kapatmak için dokun' : 'Mikrofon kapalı, açmak için dokun'}
         onPress={toggleMic}
       />
@@ -548,49 +538,37 @@ function MainButtons({ vertical, onDim, onPair }: { vertical: boolean; onDim: ()
   );
 }
 
-function RoundKey({ icon, label, onPress, active, size, a11y }: { icon: string; label: string; onPress: () => void; active?: boolean; size: number; a11y: string }) {
+/** Görüntünün üstündeki yuvarlak düğme. `off`: kapalı olduğu gözden kaçmasın diye kırmızı (mikrofon). */
+function RoundKey({ icon, label, onPress, off, size, a11y }: { icon: string; label: string; onPress: () => void; off?: boolean; size: number; a11y: string }) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={a11y}
-      accessibilityState={active === undefined ? undefined : { selected: active }}
+      accessibilityState={off === undefined ? undefined : { selected: !off }}
       hitSlop={4}
-      style={styles.roundWrap}
+      style={({ pressed }) => [styles.roundWrap, pressed && styles.pressed]}
     >
-      {({ pressed }) => (
-        <>
-          <Keycap
-            color={active ? navy.primary : '#18284C'}
-            pressed={pressed}
-            height={3}
-            radius={size / 2}
-            ring={active ? navy.accent : undefined}
-            style={{ width: size, height: size }}
-            faceStyle={styles.centerFace}
-          >
-            <Ionicons name={icon as any} size={Math.round(size * 0.42)} color={active ? '#fff' : navy.text} />
-          </Keycap>
-          <Text style={styles.roundLabel}>{label}</Text>
-        </>
-      )}
+      <View style={[styles.round, { width: size, height: size, borderRadius: size / 2 }, off && { backgroundColor: colors.live }]}>
+        <Ionicons name={icon as any} size={Math.round(size * 0.42)} color="#fff" />
+      </View>
+      <Text style={styles.roundLabel}>{label}</Text>
     </Pressable>
   );
 }
 
-/** Metal halkalı kayıt düğmesi (yalnız OBS/elle hedefte): kırmızı kapak basınca gömülür, yayındayken durdur işaretine döner. */
+/** Kamera uygulamalarındaki kayıt düğmesi (yalnız OBS/elle hedefte): beyaz halka, içi kırmızı; yayındayken durdur karesi. */
 function RecordButton({ active, busy, compact, onPress }: { active: boolean; busy: boolean; compact: boolean; onPress: () => void }) {
   const outer = compact ? 50 : 70;
-  const cap = outer - 16;
+  const inner = active ? outer * 0.4 : outer - 14;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={active ? 'Yayını durdur' : 'Yayını başlat'}>
-      {({ pressed }) => (
-        <LinearGradient colors={['#5B6D92', '#1C2846', '#0A1226']} locations={[0, 0.5, 1]} style={[styles.recBezel, { width: outer, height: outer, borderRadius: outer / 2 }]}>
-          <Keycap color={navy.live} pressed={pressed} height={4} radius={cap / 2} style={{ width: cap, height: cap }} faceStyle={styles.centerFace}>
-            {busy ? <ActivityIndicator color="#fff" /> : active ? <View style={styles.stopIcon} /> : <View style={styles.recDot} />}
-          </Keycap>
-        </LinearGradient>
-      )}
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={active ? 'Yayını durdur' : 'Yayını başlat'}
+      style={({ pressed }) => [styles.rec, { width: outer, height: outer, borderRadius: outer / 2 }, pressed && styles.pressed]}
+    >
+      {busy ? <ActivityIndicator color="#fff" /> : <View style={{ width: inner, height: inner, borderRadius: active ? 6 : inner / 2, backgroundColor: colors.live }} />}
     </Pressable>
   );
 }
@@ -599,7 +577,7 @@ function DimScreen({ onWake }: { onWake: () => void }) {
   const state = useApp((s) => s.state);
   return (
     <Pressable style={styles.dim} onPress={onWake} accessibilityLabel="Ekranı aç">
-      <Led color={state === 'live' ? navy.live : navy.textMuted} blink={state === 'live'} />
+      <Led color={state === 'live' ? colors.live : colors.textMuted} blink={state === 'live'} />
       <Text style={styles.dimText}>{state === 'live' ? 'Yayın sürüyor' : 'Ekran karartıldı'}</Text>
       <Text style={styles.dimHint}>Açmak için dokun</Text>
     </Pressable>
@@ -609,27 +587,25 @@ function DimScreen({ onWake }: { onWake: () => void }) {
 const shadowText = { textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#050B1A' },
+  root: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: 'center', justifyContent: 'center' },
-  centerFace: { alignItems: 'center', justifyContent: 'center' },
-  gateTitle: { color: navy.text, fontSize: 24, fontFamily: font.display },
-  gateText: { color: navy.textMuted, fontSize: 16, textAlign: 'center', lineHeight: 22, fontFamily: font.body, maxWidth: 360 },
+  pressed: { opacity: 0.65 },
+  gateTitle: { color: colors.text, fontSize: 24, fontFamily: font.semi },
+  gateText: { color: colors.textMuted, fontSize: 16, textAlign: 'center', lineHeight: 22, fontFamily: font.body, maxWidth: 360 },
   topBar: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   topLeft: { flex: 1, alignItems: 'flex-start', gap: 8 },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,
-    height: 42,
-    paddingHorizontal: 14,
-    borderRadius: 21,
-    backgroundColor: 'rgba(4,10,24,0.86)',
-    borderWidth: 1,
-    borderColor: navy.glassEdge,
+    height: 44,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    backgroundColor: colors.overlay,
     maxWidth: 360,
   },
-  pillText: { color: navy.text, fontFamily: font.keyBold, fontSize: 15.5, flexShrink: 1 },
-  led: { width: 9, height: 9, borderRadius: 5, shadowOpacity: 1, shadowRadius: 6, shadowOffset: { width: 0, height: 0 }, elevation: 3 },
+  pillText: { color: colors.text, fontFamily: font.semi, fontSize: 15, flexShrink: 1 },
+  led: { width: 9, height: 9, borderRadius: 5 },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -637,33 +613,33 @@ const styles = StyleSheet.create({
     maxWidth: 360,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: 'rgba(4,10,24,0.9)',
-    borderWidth: 1,
-    borderColor: withAlpha(navy.warning, 0.5),
+    borderRadius: radius.lg,
+    backgroundColor: 'rgba(16, 17, 20, 0.85)',
   },
-  bannerText: { color: navy.text, fontFamily: font.medium, fontSize: 14.5, flexShrink: 1 },
-  pairFace: { alignItems: 'center', gap: 8, paddingVertical: 26, paddingHorizontal: 28, minWidth: 280 },
-  pairTitle: { color: '#fff', fontFamily: font.display, fontSize: 26, letterSpacing: 0.3 },
-  pairSub: { color: 'rgba(255,255,255,0.85)', fontFamily: font.medium, fontSize: 15.5, textAlign: 'center' },
-  pairCompactFace: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 16 },
-  pairCompactText: { color: '#fff', fontFamily: font.keyBold, fontSize: 16 },
-  bottomStack: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: 14, alignItems: 'center' },
+  bannerText: { color: colors.text, fontFamily: font.medium, fontSize: 14.5, flexShrink: 1 },
+  pairCard: { width: '100%', maxWidth: 360, padding: 24, borderRadius: radius.xl, backgroundColor: colors.panel },
+  pairTitle: { color: colors.text, fontFamily: font.semi, fontSize: 28, letterSpacing: -0.4 },
+  pairSub: { color: colors.textMuted, fontFamily: font.body, fontSize: 16.5, lineHeight: 23, marginTop: 6 },
+  pairBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 54, marginTop: 22, borderRadius: radius.lg, backgroundColor: colors.primary },
+  pairBtnText: { color: '#fff', fontFamily: font.semi, fontSize: 16.5 },
+  pairCompact: { flexDirection: 'row', alignItems: 'center', gap: 9, height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.primary },
+  shadeBottom: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 260 },
+  shadeRight: { position: 'absolute', top: 0, bottom: 0, right: 0, width: 260 },
+  bottomStack: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: 20, alignItems: 'center' },
   // Yatayda lens çipleri düğmelerin yanında (üstünde değil): sütun yüksekliği yalnız düğmeler kadar.
   sideColumn: { position: 'absolute', flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center' },
-  btnRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 28 },
+  btnRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 20 },
   btnColumn: { alignItems: 'center', gap: 8 },
-  roundWrap: { alignItems: 'center', gap: 5 },
-  roundLabel: { color: '#fff', fontFamily: font.keyBold, fontSize: 13.5, ...shadowText },
-  chips: { flexDirection: 'row', gap: 8, padding: 5, borderRadius: 20, backgroundColor: 'rgba(4,10,24,0.7)' },
-  chipsVertical: { flexDirection: 'column' },
-  chip: { minWidth: 48, height: 34, paddingHorizontal: 8 },
-  chipOff: { borderRadius: 14 },
-  chipText: { color: navy.text, fontFamily: font.keyBold, fontSize: 14.5 },
-  recBezel: { alignItems: 'center', justifyContent: 'center', padding: 3, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
-  recDot: { width: 18, height: 18, borderRadius: 9, backgroundColor: '#fff', opacity: 0.92 },
-  stopIcon: { width: 18, height: 18, borderRadius: 3, backgroundColor: '#fff' },
+  round: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(38, 41, 47, 0.78)' },
+  roundWrap: { alignItems: 'center', gap: 6, minWidth: 68 },
+  roundLabel: { color: '#fff', fontFamily: font.medium, fontSize: 13.5, ...shadowText },
+  lenses: { flexDirection: 'row', gap: 2, padding: 4, borderRadius: 24, backgroundColor: colors.overlay },
+  lensesVertical: { flexDirection: 'column' },
+  lens: { minWidth: 48, height: 40, paddingHorizontal: 10, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  lensOn: { backgroundColor: '#fff' },
+  lensText: { color: colors.text, fontFamily: font.semi, fontSize: 15 },
+  rec: { alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: '#fff' },
   dim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  dimText: { color: '#5A6B8C', fontSize: 17, fontFamily: font.semi },
-  dimHint: { color: '#2B3550', fontSize: 14, fontFamily: font.body },
+  dimText: { color: '#6B6F78', fontSize: 17, fontFamily: font.semi },
+  dimHint: { color: '#4A4D55', fontSize: 14, fontFamily: font.body },
 });

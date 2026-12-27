@@ -14,8 +14,8 @@ import { parseCamlinkQr, parsePairQr, type CamlinkPair, type PairInfo } from '..
 import { parseObsQr } from '../qr';
 import { QUALITY_PRESETS, streamQuality } from '../quality';
 import { FILTERS, useApp } from '../store';
-import { font, navy, radius, space } from '../theme';
-import { Btn, ChipGroup, Field, Hint, Keycap, Label, Sheet, ToggleRow, toast } from './ui';
+import { colors, font, radius, space } from '../theme';
+import { Btn, Card, ChipGroup, Field, Hint, IconBtn, Label, Sheet, ToggleRow, toast } from './ui';
 
 // ---------- Hedef seçimi ve OBS kurulumu ----------
 
@@ -141,7 +141,7 @@ export function SetupSheet({
               ))
             ) : (
               <View style={styles.searching}>
-                <ActivityIndicator color={navy.accent} />
+                <ActivityIndicator color={colors.accent} />
                 <Text style={styles.searchingText}>Bilgisayar aranıyor…</Text>
               </View>
             )}
@@ -162,7 +162,7 @@ export function SetupSheet({
               <Step n={3} text="Çıkan QR kodu okut. Bilgiler kendiliğinden dolar." />
             </View>
             <Btn title="OBS'teki QR kodu okut" icon="qr-code" variant="secondary" onPress={() => setScanning(true)} disabled={busy} />
-            {busy ? <ActivityIndicator color={navy.accent} /> : null}
+            {busy ? <ActivityIndicator color={colors.accent} /> : null}
             <Field label="Bilgisayarın IP adresi" value={host} onChangeText={setHost} placeholder="192.168.1.20" keyboardType="numbers-and-punctuation" autoCapitalize="none" />
             <View style={styles.row}>
               <View style={{ flex: 1 }}>
@@ -195,7 +195,7 @@ export function SetupSheet({
               <Text style={styles.copyText} selectable>
                 {srtUrl}
               </Text>
-              <Ionicons name="copy-outline" size={18} color={navy.accent} />
+              <Ionicons name="copy-outline" size={18} color={colors.accent} />
             </Pressable>
             <View style={styles.steps}>
               <Step n={4} text={'Giriş biçimi: mpegts. Ağ arabelleğe alma: 1 MB.'} />
@@ -205,7 +205,7 @@ export function SetupSheet({
         )}
 
         <View style={styles.note}>
-          <Ionicons name="shield-checkmark" size={18} color={navy.warning} />
+          <Ionicons name="shield-checkmark" size={18} color={colors.warning} />
           <Text style={styles.noteText}>
             Bağlanamıyorsan bilgisayarın güvenlik duvarında CamLink'e ve OBS'e izin ver. Telefon ve bilgisayar aynı Wi‑Fi'a bağlı olmalı.
           </Text>
@@ -257,22 +257,25 @@ function TargetRow({
   onPress: () => void;
 }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected }}>
-      {({ pressed }) => (
-        <Keycap color={selected ? navy.primary : navy.surfaceHigh} pressed={pressed} height={4} radius={14} ring={selected ? navy.accent : undefined} faceStyle={styles.targetFace}>
-          <View style={styles.targetIcon}>
-            <Ionicons name={icon as any} size={22} color={selected ? '#fff' : navy.accent} />
-          </View>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.targetTitle} numberOfLines={1}>
-              {title}
-            </Text>
-            <Text style={[styles.targetSub, selected && { color: 'rgba(255,255,255,0.8)' }]} numberOfLines={1}>
-              {sub}
-            </Text>
-          </View>
-          {badge ? <Text style={styles.badge}>{badge}</Text> : <Ionicons name={selected ? 'checkmark-circle' : 'chevron-forward'} size={20} color={selected ? '#fff' : navy.textMuted} />}
-        </Keycap>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      style={({ pressed }) => [styles.target, selected && { backgroundColor: colors.primary }, pressed && { opacity: 0.75 }]}
+    >
+      <Ionicons name={icon as any} size={22} color={selected ? '#fff' : colors.accent} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={styles.targetTitle} numberOfLines={1}>
+          {title}
+        </Text>
+        <Text style={[styles.targetSub, selected && { color: 'rgba(255,255,255,0.85)' }]} numberOfLines={1}>
+          {sub}
+        </Text>
+      </View>
+      {badge ? (
+        <Text style={[styles.badge, selected && { color: '#fff' }]}>{badge}</Text>
+      ) : (
+        <Ionicons name={selected ? 'checkmark-circle' : 'chevron-forward'} size={20} color={selected ? '#fff' : colors.textMuted} />
       )}
     </Pressable>
   );
@@ -288,6 +291,13 @@ function Step({ n, text }: { n: number; text: string }) {
     </View>
   );
 }
+
+const SCAN_CORNERS = [
+  { top: 0, left: 0, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 28 },
+  { top: 0, right: 0, borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: 28 },
+  { bottom: 0, left: 0, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: 28 },
+  { bottom: 0, right: 0, borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: 28 },
+] as const;
 
 /** QR okuyucu. `desktopOnly`: yalnız CamLink masaüstü kodu kabul edilir (ana ekrandaki "Bilgisayara bağlan"). */
 export function QrScanner({
@@ -343,12 +353,14 @@ export function QrScanner({
             }
           />
         ) : null}
-        <View style={styles.scanFrame} pointerEvents="none" />
+        <View style={styles.scanFrame} pointerEvents="none">
+          {SCAN_CORNERS.map((c, i) => (
+            <View key={i} style={[styles.scanCorner, c]} />
+          ))}
+        </View>
         <View style={[styles.scanTop, { paddingTop: insets.top + 12, paddingLeft: insets.left + 16, paddingRight: insets.right + 16 }]}>
           <Text style={styles.scanTitle}>{desktopOnly ? 'Bilgisayardaki CamLink QR kodunu çerçeveye getir' : 'Bilgisayardaki ya da OBS\'teki QR kodu çerçeveye getir'}</Text>
-          <Pressable onPress={onClose} style={styles.scanClose} hitSlop={8}>
-            <Ionicons name="close" size={26} color="#fff" />
-          </Pressable>
+          <IconBtn icon="close" label="Kapat" overlay onPress={onClose} />
         </View>
       </View>
     </Modal>
@@ -369,100 +381,92 @@ export function SettingsSheet({ visible, onClose, onOpenSetup }: { visible: bool
 
   return (
     <Sheet visible={visible} onClose={onClose} title="Ayarlar" full>
-      <Section title="Görüntü" />
-      {streaming ? <Hint>Kalite ya da yön değişince görüntü bir an durup yeniden başlar.</Hint> : null}
-      <Label>Görüntü kalitesi</Label>
-      <ChipGroup
-        options={QUALITY_PRESETS.filter((p) => app.qualities.includes(p.id)).map((p) => ({ value: p.id, label: p.label }))}
-        value={q.id}
-        onChange={(v) => void control.quality(v)}
-      />
+      <Card title="Bağlantı" icon="desktop-outline">
+        <View>
+          <Text style={styles.infoText}>
+            {desktop
+              ? `Bilgisayar: ${link.pcName ?? app.targetPcName}${link.connected ? (link.via === 'usb' ? ' · USB' : ' · Wi‑Fi') : ''}`
+              : app.pcHost
+                ? `Hedef: ${app.pcHost} · port ${app.srtPort}`
+                : 'Henüz bir bilgisayara bağlı değil'}
+          </Text>
+          {desktop ? <Text style={styles.infoSub}>{`${app.pcHost} · görüntü ${app.srtPort} · kontrol ${app.ctlPort}`}</Text> : null}
+        </View>
+        {app.pcHost ? (
+          <>
+            <Btn
+              title="Bağlantıyı kes / başka bilgisayar"
+              icon="unlink"
+              variant="secondary"
+              onPress={() => {
+                onClose();
+                void forgetDesktop();
+              }}
+            />
+            <Hint>Sonra ana ekrandaki "Bilgisayara bağlan" ile yeni bilgisayarın QR kodunu okut.</Hint>
+          </>
+        ) : null}
+      </Card>
+      <Card title="Görüntü" icon="film-outline">
+        {streaming ? <Hint>Kalite ya da yön değişince görüntü bir an durup yeniden başlar.</Hint> : null}
+        <Label>Görüntü kalitesi</Label>
+        <ChipGroup
+          options={QUALITY_PRESETS.filter((p) => app.qualities.includes(p.id)).map((p) => ({ value: p.id, label: p.label }))}
+          value={q.id}
+          onChange={(v) => void control.quality(v)}
+        />
 
-      <Label>Bit hızı</Label>
-      <ChipGroup
-        options={[
-          { value: 'auto', label: `Önerilen (${q.bitrate / 1_000_000} Mb/s)` },
-          ...BITRATES.filter((b) => !desktop || b * 1_000_000 <= q.bitrate).map((b) => ({ value: String(b), label: `${b} Mb/s` })),
-        ]}
-        value={app.bitrateOverride ? String(app.bitrateOverride / 1_000_000) : 'auto'}
-        onChange={(v) => {
-          const bps = v === 'auto' ? undefined : Number(v) * 1_000_000;
-          if (streaming) {
-            useApp.setState({ bitrateOverride: bps });
-            void CamlinkEngine.setBitrate(streamBitrate({ ...app, bitrateOverride: bps }));
-          } else app.save({ bitrateOverride: bps });
-        }}
-      />
-      <Hint>Wi-Fi zayıfsa bu değeri düşür. Ağ yavaşlarsa uygulama bunu kendisi de azaltır.</Hint>
-      <ToggleRow label="Dikey yayın" hint="9:16 görüntü (Shorts, Reels için)" value={app.portrait} onChange={(portrait) => void changeStreamConfig({ portrait })} />
+        <Label>Bit hızı</Label>
+        <ChipGroup
+          options={[
+            { value: 'auto', label: `Önerilen (${q.bitrate / 1_000_000} Mb/s)` },
+            ...BITRATES.filter((b) => !desktop || b * 1_000_000 <= q.bitrate).map((b) => ({ value: String(b), label: `${b} Mb/s` })),
+          ]}
+          value={app.bitrateOverride ? String(app.bitrateOverride / 1_000_000) : 'auto'}
+          onChange={(v) => {
+            const bps = v === 'auto' ? undefined : Number(v) * 1_000_000;
+            if (streaming) {
+              useApp.setState({ bitrateOverride: bps });
+              void CamlinkEngine.setBitrate(streamBitrate({ ...app, bitrateOverride: bps }));
+            } else app.save({ bitrateOverride: bps });
+          }}
+        />
+        <Hint>Wi-Fi zayıfsa bu değeri düşür. Ağ yavaşlarsa uygulama bunu kendisi de azaltır.</Hint>
+        <ToggleRow label="Dikey yayın" hint="9:16 görüntü (Shorts, Reels için)" value={app.portrait} onChange={(portrait) => void changeStreamConfig({ portrait })} />
+      </Card>
+      <Card title="Kamera" icon="camera-outline">
+        <ToggleRow
+          label="Fener"
+          hint={app.camera?.facing === 'front' ? 'Ön kamerada fener yok' : undefined}
+          value={!!app.camera?.torch}
+          onChange={(on) => void control.torch(on)}
+        />
+        <ToggleRow label="Ayna" hint="Görüntüyü yatay çevirir" value={app.mirror} onChange={(on) => void control.mirror(on)} />
+        <ToggleRow label="Otomatik odak" value={app.autoFocus} onChange={(on) => void control.af(on)} />
 
-      <Section title="Ses" />
-      <ToggleRow label="Telefon mikrofonu" hint="Kapalıyken ses gitmez, görüntü devam eder" value={app.audio} onChange={(on) => void control.mic(on)} />
-
-      <Section title="Kamera" />
-      <ToggleRow
-        label="Fener"
-        hint={app.camera?.facing === 'front' ? 'Ön kamerada fener yok' : undefined}
-        value={!!app.camera?.torch}
-        onChange={(on) => void control.torch(on)}
-      />
-      <ToggleRow label="Ayna" hint="Görüntüyü yatay çevirir" value={app.mirror} onChange={(on) => void control.mirror(on)} />
-      <ToggleRow label="Otomatik odak" value={app.autoFocus} onChange={(on) => void control.af(on)} />
-
-      <Label>Pozlama: {app.exposure > 0 ? `+${app.exposure}` : app.exposure}</Label>
-      <Slider
-        minimumValue={-12}
-        maximumValue={12}
-        step={1}
-        value={app.exposure}
-        onSlidingComplete={(v) => void control.exposure(v)}
-        minimumTrackTintColor={navy.accent}
-        maximumTrackTintColor={navy.outline}
-        thumbTintColor="#fff"
-      />
-
-      <Section title="Efektler" />
-      <EffectSettings />
-
-      <Section title="Çift kamera" />
-      <DualCameraSettings />
-
-      <Section title="Bağlantı" />
-      <View style={styles.infoBox}>
-        <Text style={styles.infoText}>
-          {desktop
-            ? `Bilgisayar: ${link.pcName ?? app.targetPcName}${link.connected ? (link.via === 'usb' ? ' · USB' : ' · Wi‑Fi') : ''}`
-            : app.pcHost
-              ? `Hedef: ${app.pcHost} · port ${app.srtPort}`
-              : 'Henüz bir bilgisayara bağlı değil'}
-        </Text>
-        {desktop ? <Text style={styles.infoSub}>{`${app.pcHost} · görüntü ${app.srtPort} · kontrol ${app.ctlPort}`}</Text> : null}
-      </View>
-      {app.pcHost ? (
-        <>
-          <Btn
-            title="Bağlantıyı kes / başka bilgisayar"
-            icon="unlink"
-            variant="secondary"
-            onPress={() => {
-              onClose();
-              void forgetDesktop();
-            }}
-          />
-          <Hint>Sonra ana ekrandaki "Bilgisayara bağlan" ile yeni bilgisayarın QR kodunu okut.</Hint>
-        </>
-      ) : null}
+        <Label>Pozlama: {app.exposure > 0 ? `+${app.exposure}` : app.exposure}</Label>
+        <Slider
+          minimumValue={-12}
+          maximumValue={12}
+          step={1}
+          value={app.exposure}
+          onSlidingComplete={(v) => void control.exposure(v)}
+          minimumTrackTintColor={colors.accent}
+          maximumTrackTintColor={colors.track}
+          thumbTintColor="#fff"
+        />
+      </Card>
+      <Card title="Efektler" icon="color-filter-outline">
+        <EffectSettings />
+      </Card>
+      <Card title="Ses" icon="mic-outline">
+        <ToggleRow label="Telefon mikrofonu" hint="Kapalıyken ses gitmez, görüntü devam eder" value={app.audio} onChange={(on) => void control.mic(on)} />
+      </Card>
+      <Card title="Çift kamera" icon="copy-outline">
+        <DualCameraSettings />
+      </Card>
       <Btn title="OBS ya da başka hedef (gelişmiş)" icon="layers-outline" variant="ghost" onPress={onOpenSetup} />
     </Sheet>
-  );
-}
-
-/** Ayarlar'daki bölüm başlığı. */
-function Section({ title }: { title: string }) {
-  return (
-    <Text style={styles.section} accessibilityRole="header">
-      {title}
-    </Text>
   );
 }
 
@@ -482,8 +486,8 @@ function EffectSettings() {
             maximumValue={1}
             value={filterValue}
             onSlidingComplete={(v) => void control.filterValue(v)}
-            minimumTrackTintColor={navy.accent}
-            maximumTrackTintColor={navy.outline}
+            minimumTrackTintColor={colors.accent}
+            maximumTrackTintColor={colors.track}
             thumbTintColor="#fff"
           />
         </>
@@ -541,7 +545,7 @@ function DualCameraSettings() {
                 }}
                 style={[styles.cornerBtn, corner === c.id && styles.cornerBtnOn]}
               >
-                <View style={[styles.cornerMark, cornerMarkPos[c.id], corner === c.id && { backgroundColor: navy.accent }]} />
+                <View style={[styles.cornerMark, cornerMarkPos[c.id], corner === c.id && { backgroundColor: colors.accent }]} />
               </Pressable>
             ))}
           </View>
@@ -567,41 +571,37 @@ function DualCameraSettings() {
 }
 
 const styles = StyleSheet.create({
-  section: { color: navy.text, fontSize: 19, fontFamily: font.display, letterSpacing: 0.3, marginTop: space.sm },
-  cornerBtn: { width: 46, height: 34, borderRadius: 7, backgroundColor: navy.well, borderWidth: 1, borderColor: navy.glassEdge },
-  cornerBtnOn: { borderColor: navy.accent },
-  cornerMark: { position: 'absolute', width: 15, height: 11, borderRadius: 2, backgroundColor: navy.outline },
+  cornerBtn: { width: 62, height: 44, borderRadius: 10, backgroundColor: colors.raised, borderWidth: 2, borderColor: colors.raised },
+  cornerBtnOn: { borderColor: colors.accent },
+  cornerMark: { position: 'absolute', width: 15, height: 11, borderRadius: 3, backgroundColor: colors.textMuted },
   row: { flexDirection: 'row', gap: space.sm },
-  steps: { gap: 10, backgroundColor: navy.glass, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: navy.glassEdge },
+  steps: { gap: 10, backgroundColor: colors.panel, padding: space.md, borderRadius: radius.md },
   step: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  stepNum: { width: 22, height: 22, borderRadius: 11, backgroundColor: navy.primary, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  stepNumText: { color: '#fff', fontSize: 13, fontFamily: font.keyBold },
-  stepText: { color: navy.text, fontSize: 15, lineHeight: 21, flex: 1, fontFamily: font.body },
+  stepNum: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.track, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  stepNumText: { color: '#fff', fontSize: 13, fontFamily: font.semi },
+  stepText: { color: colors.text, fontSize: 15, lineHeight: 21, flex: 1, fontFamily: font.body },
   copyBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: navy.glass,
+    backgroundColor: colors.panel,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: navy.accent,
     padding: space.md,
   },
-  copyText: { color: navy.accent, fontFamily: font.keyBold, fontSize: 16, flex: 1, letterSpacing: 0.2 },
-  note: { flexDirection: 'row', gap: 8, padding: space.md, borderRadius: radius.md, backgroundColor: 'rgba(255,181,71,0.08)' },
-  noteText: { color: navy.textMuted, fontSize: 13.5, lineHeight: 19, flex: 1, fontFamily: font.body },
-  infoBox: { backgroundColor: navy.glass, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: navy.glassEdge },
-  infoText: { color: navy.text, fontSize: 15, fontFamily: font.medium },
-  infoSub: { color: navy.textMuted, fontSize: 13, fontFamily: font.body, marginTop: 4 },
-  searching: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: space.md, borderRadius: radius.md, backgroundColor: navy.glass, borderWidth: 1, borderColor: navy.glassEdge },
-  searchingText: { color: navy.textMuted, fontSize: 15, fontFamily: font.medium },
-  targetFace: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
-  targetIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(4,10,24,0.45)', alignItems: 'center', justifyContent: 'center' },
-  targetTitle: { color: '#fff', fontSize: 17, fontFamily: font.keyBold },
-  targetSub: { color: navy.textMuted, fontSize: 13.5, fontFamily: font.medium, fontVariant: ['tabular-nums'] },
-  badge: { color: navy.warning, fontSize: 13, fontFamily: font.semi },
+  copyText: { color: colors.accent, fontFamily: font.semi, fontSize: 16, flex: 1, letterSpacing: 0.2 },
+  note: { flexDirection: 'row', gap: 8, padding: space.md, borderRadius: radius.md, backgroundColor: 'rgba(246,183,60,0.12)' },
+  noteText: { color: colors.textMuted, fontSize: 13.5, lineHeight: 19, flex: 1, fontFamily: font.body },
+  infoText: { color: colors.text, fontSize: 15, fontFamily: font.medium },
+  infoSub: { color: colors.textMuted, fontSize: 13, fontFamily: font.body, marginTop: 4 },
+  searching: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: space.md, borderRadius: radius.md, backgroundColor: colors.panel },
+  searchingText: { color: colors.textMuted, fontSize: 15, fontFamily: font.medium },
+  target: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, paddingHorizontal: 16, borderRadius: radius.lg, backgroundColor: colors.raised },
+  targetTitle: { color: '#fff', fontSize: 17, fontFamily: font.semi },
+  targetSub: { color: colors.textMuted, fontSize: 13.5, fontFamily: font.medium, fontVariant: ['tabular-nums'] },
+  badge: { color: colors.warning, fontSize: 13, fontFamily: font.semi },
   scanWrap: { flex: 1, backgroundColor: '#000' },
-  scanFrame: { position: 'absolute', alignSelf: 'center', top: '30%', width: 240, height: 240, borderRadius: 24, borderWidth: 3, borderColor: navy.accent },
+  scanFrame: { position: 'absolute', alignSelf: 'center', top: '32%', width: 260, height: 260 },
+  scanCorner: { position: 'absolute', width: 56, height: 56, borderColor: '#fff' },
   scanTop: {
     position: 'absolute',
     top: 0,
@@ -611,8 +611,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingBottom: 12,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    gap: 12,
+    backgroundColor: 'rgba(0,0,0,0.5)',
   },
   scanTitle: { color: '#fff', fontSize: 17, fontFamily: font.semi, flex: 1 },
-  scanClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });
