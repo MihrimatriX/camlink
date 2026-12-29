@@ -15,7 +15,7 @@
     <ApplicationIcon>Assets\camlink.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <Product>CamLink</Product>
     <Description>Telefonu Windows kamerası yapan CamLink masaüstü uygulaması</Description>
     <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
