@@ -93,6 +93,18 @@ Telefonda **Ayarlar › Geliştirici seçenekleri › USB hata ayıklama**'yı a
 - **Görüntü yaklaşık 25-30 saniyede bir kısa süre donuyor:** Bu bilinen bir sorun (200-330 ms teslim duraklaması). Görürsen `camlink.log` dosyasıyla bildir.
 - Günlük: `%APPDATA%\CamLink\camlink.log`. Ayarlar: `%APPDATA%\CamLink\settings.json`.
 
+## Kaldırma
+
+Ayarlar › Uygulamalar › Yüklü uygulamalar bölümünden CamLink'i kaldır. Kamera DLL'i ve güvenlik duvarı kuralları geride kalabilir; onları da silmek için komut istemini yönetici olarak aç:
+
+```bat
+regsvr32 /u /s "C:\Program Files\CamLink\camlink-vcam.dll"
+netsh advfirewall firewall delete rule name="CamLink (TCP)"
+netsh advfirewall firewall delete rule name="CamLink (UDP)"
+```
+
+Sonra `C:\Program Files\CamLink` klasörünü sil.
+
 ## Doğrulama ve test
 
 ```powershell
