@@ -35,7 +35,7 @@
   .ust, .soz { position: relative; }
   .ust { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
   .ust span { display: flex; align-items: center; gap: 10px; font: 700 26px/1 "Barlow SC", sans-serif; }
-  .ust img { width: 40px; }
+  .ust img { width: 40px; border-radius: 9px; }
   .soz { margin: auto 0; max-width: 590px; padding: 32px 0; }
   h1 { font: 700 clamp(44px, 6vw, 84px)/.98 "Barlow SC", sans-serif; letter-spacing: -.015em; }
   .soz p { margin-top: 18px; max-width: 30em; }
@@ -67,10 +67,11 @@
   @media (max-width: 860px) {
     .oda { min-height: 0; padding-bottom: 390px; }
     .soz { margin: 0; padding: 40px 0 0; }
+    .sahne::before { display: none; }
     .kisi { height: 370px; right: 50%; transform: translateX(50%); }
     .pencere { top: auto; bottom: 90px; right: auto; left: 5%; width: 120px; }
     .raf { left: auto; right: 4%; top: auto; bottom: 290px; width: 110px; }
-    .oda small { position: absolute; bottom: 14px; left: var(--kenar); color: #fff; z-index: 1; display: none; }
+    .oda small { position: absolute; bottom: 12px; left: 20px; }
     dl { grid-template-columns: 1fr; } dt { border: 0; padding-bottom: 0; } dd { padding-top: 4px; }
     .ekran { overflow-x: auto; } .ekran img { width: 720px; max-width: none; }
   }
